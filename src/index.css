@@ -3,535 +3,203 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   KRIPTOLAB — PROFESSIONAL DESIGN SYSTEM
+   KRIPTOLAB — "SHIFR JADVALI" DIZAYN TIZIMI
+   Qog'oz fon, qora siyoh, bitta signal rangi. Gradient, porlash,
+   soya va yumaloq burchaklar yo'q: hamma narsa 1px chiziqli jadval.
+
+   Komponentlar Tailwind ranglarini (slate, cyan, ...) ishlatadi.
+   Ular shu yerda palitraga qayta bog'langan, shuning uchun
+   ranglarni faqat shu faylda o'zgartirish kifoya:
+     slate/gray  → qog'oz (950) dan siyohgacha (50) teskari shkala
+     cyan, sky, blue, indigo, purple, violet, pink, teal, orange → signal (to'q sariq)
+     emerald/green → muvaffaqiyat, red/rose → xato, amber/yellow → ogohlantirish
    ============================================================ */
 
-/* Shriftlar index.html da <link> orqali yuklanadi (CSS @import render'ni bloklaydi). */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  --color-white: #121212;
+  --color-black: #121212;
+
+  --color-slate-50: #121212;
+  --color-slate-100: #171614;
+  --color-slate-200: #1f1e1b;
+  --color-slate-300: #2e2d29;
+  --color-slate-400: #45443e;
+  --color-slate-500: #5a5a55;
+  --color-slate-600: #6b6a64;
+  --color-slate-700: #a9a69b;
+  --color-slate-800: #cac7bc;
+  --color-slate-900: #fbfaf6;
+  --color-slate-950: #f1f0ea;
+
+  --color-gray-50: #121212;
+  --color-gray-100: #171614;
+  --color-gray-200: #1f1e1b;
+  --color-gray-300: #2e2d29;
+  --color-gray-400: #45443e;
+  --color-gray-500: #5a5a55;
+  --color-gray-600: #6b6a64;
+  --color-gray-700: #a9a69b;
+  --color-gray-800: #cac7bc;
+  --color-gray-900: #fbfaf6;
+  --color-gray-950: #f1f0ea;
+
+  /* Signal (to'q sariq) */
+  --color-cyan-50: #fdf1ec;  --color-cyan-100: #fbe3d8; --color-cyan-200: #a8320a; --color-cyan-300: #b3360a;
+  --color-cyan-400: #b83a0c; --color-cyan-500: #e8480c; --color-cyan-600: #d13f09; --color-cyan-700: #a8320a;
+  --color-cyan-800: #e9b49b; --color-cyan-900: #f6dccf; --color-cyan-950: #fbeae2;
+
+  --color-sky-50: #fdf1ec;  --color-sky-100: #fbe3d8; --color-sky-200: #a8320a; --color-sky-300: #b3360a;
+  --color-sky-400: #b83a0c; --color-sky-500: #e8480c; --color-sky-600: #d13f09; --color-sky-700: #a8320a;
+  --color-sky-800: #e9b49b; --color-sky-900: #f6dccf; --color-sky-950: #fbeae2;
+
+  --color-blue-50: #fdf1ec;  --color-blue-100: #fbe3d8; --color-blue-200: #a8320a; --color-blue-300: #b3360a;
+  --color-blue-400: #b83a0c; --color-blue-500: #e8480c; --color-blue-600: #d13f09; --color-blue-700: #a8320a;
+  --color-blue-800: #e9b49b; --color-blue-900: #f6dccf; --color-blue-950: #fbeae2;
+
+  --color-indigo-50: #fdf1ec;  --color-indigo-100: #fbe3d8; --color-indigo-200: #a8320a; --color-indigo-300: #b3360a;
+  --color-indigo-400: #b83a0c; --color-indigo-500: #e8480c; --color-indigo-600: #d13f09; --color-indigo-700: #a8320a;
+  --color-indigo-800: #e9b49b; --color-indigo-900: #f6dccf; --color-indigo-950: #fbeae2;
+
+  --color-purple-50: #fdf1ec;  --color-purple-100: #fbe3d8; --color-purple-200: #a8320a; --color-purple-300: #b3360a;
+  --color-purple-400: #b83a0c; --color-purple-500: #e8480c; --color-purple-600: #d13f09; --color-purple-700: #a8320a;
+  --color-purple-800: #e9b49b; --color-purple-900: #f6dccf; --color-purple-950: #fbeae2;
+
+  --color-violet-50: #fdf1ec;  --color-violet-100: #fbe3d8; --color-violet-200: #a8320a; --color-violet-300: #b3360a;
+  --color-violet-400: #b83a0c; --color-violet-500: #e8480c; --color-violet-600: #d13f09; --color-violet-700: #a8320a;
+  --color-violet-800: #e9b49b; --color-violet-900: #f6dccf; --color-violet-950: #fbeae2;
+
+  --color-pink-50: #fdf1ec;  --color-pink-100: #fbe3d8; --color-pink-200: #a8320a; --color-pink-300: #b3360a;
+  --color-pink-400: #b83a0c; --color-pink-500: #e8480c; --color-pink-600: #d13f09; --color-pink-700: #a8320a;
+  --color-pink-800: #e9b49b; --color-pink-900: #f6dccf; --color-pink-950: #fbeae2;
+
+  --color-teal-50: #fdf1ec;  --color-teal-100: #fbe3d8; --color-teal-200: #a8320a; --color-teal-300: #b3360a;
+  --color-teal-400: #b83a0c; --color-teal-500: #e8480c; --color-teal-600: #d13f09; --color-teal-700: #a8320a;
+  --color-teal-800: #e9b49b; --color-teal-900: #f6dccf; --color-teal-950: #fbeae2;
+
+  --color-orange-50: #fdf1ec;  --color-orange-100: #fbe3d8; --color-orange-200: #a8320a; --color-orange-300: #b3360a;
+  --color-orange-400: #b83a0c; --color-orange-500: #e8480c; --color-orange-600: #d13f09; --color-orange-700: #a8320a;
+  --color-orange-800: #e9b49b; --color-orange-900: #f6dccf; --color-orange-950: #fbeae2;
+
+  /* Muvaffaqiyat */
+  --color-emerald-50: #e6f5ee; --color-emerald-100: #cdebdd; --color-emerald-200: #08664a; --color-emerald-300: #0a6f4e;
+  --color-emerald-400: #0b7a55; --color-emerald-500: #0e9f6e; --color-emerald-600: #0b8a5f; --color-emerald-700: #08664a;
+  --color-emerald-800: #9dd3bc; --color-emerald-900: #cdebdd; --color-emerald-950: #e6f5ee;
+
+  --color-green-50: #e6f5ee; --color-green-100: #cdebdd; --color-green-200: #08664a; --color-green-300: #0a6f4e;
+  --color-green-400: #0b7a55; --color-green-500: #0e9f6e; --color-green-600: #0b8a5f; --color-green-700: #08664a;
+  --color-green-800: #9dd3bc; --color-green-900: #cdebdd; --color-green-950: #e6f5ee;
+
+  /* Xato */
+  --color-red-50: #fcebe9; --color-red-100: #f8d7d3; --color-red-200: #912018; --color-red-300: #a3241a;
+  --color-red-400: #b42318; --color-red-500: #d92d20; --color-red-600: #b42318; --color-red-700: #912018;
+  --color-red-800: #f0b4ae; --color-red-900: #f8d7d3; --color-red-950: #fcebe9;
+
+  --color-rose-50: #fcebe9; --color-rose-100: #f8d7d3; --color-rose-200: #912018; --color-rose-300: #a3241a;
+  --color-rose-400: #b42318; --color-rose-500: #d92d20; --color-rose-600: #b42318; --color-rose-700: #912018;
+  --color-rose-800: #f0b4ae; --color-rose-900: #f8d7d3; --color-rose-950: #fcebe9;
+
+  /* Ogohlantirish */
+  --color-amber-50: #faf2dd; --color-amber-100: #f5e6bf; --color-amber-200: #6e4800; --color-amber-300: #7a5100;
+  --color-amber-400: #855800; --color-amber-500: #d99a00; --color-amber-600: #b07c00; --color-amber-700: #8a5a00;
+  --color-amber-800: #e8cf8e; --color-amber-900: #f5e6bf; --color-amber-950: #faf2dd;
+
+  --color-yellow-50: #faf2dd; --color-yellow-100: #f5e6bf; --color-yellow-200: #6e4800; --color-yellow-300: #7a5100;
+  --color-yellow-400: #855800; --color-yellow-500: #d99a00; --color-yellow-600: #b07c00; --color-yellow-700: #8a5a00;
+  --color-yellow-800: #e8cf8e; --color-yellow-900: #f5e6bf; --color-yellow-950: #faf2dd;
+
+  /* To'g'ri burchaklar va soyasiz sirtlar */
+  --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0;
+  --radius-2xl: 0; --radius-3xl: 0; --radius-4xl: 0;
+  --shadow-2xs: 0 0 #0000; --shadow-xs: 0 0 #0000; --shadow-sm: 0 0 #0000; --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000; --shadow-xl: 0 0 #0000; --shadow-2xl: 0 0 #0000;
+}
 
 @layer base {
-  :root {
-    --font-sans: 'Inter', 'Space Grotesk', system-ui, sans-serif;
-    --font-mono: 'Fira Code', 'Cascadia Code', monospace;
-    
-    /* Color tokens */
-    --cyan-glow: rgba(6, 182, 212, 0.35);
-    --purple-glow: rgba(168, 85, 247, 0.35);
-    --emerald-glow: rgba(16, 185, 129, 0.35);
-    --amber-glow: rgba(245, 158, 11, 0.35);
-    --indigo-glow: rgba(99, 102, 241, 0.35);
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
+  html { scroll-behavior: smooth; }
   body {
+    margin: 0;
+    min-height: 100vh;
+    background: #f1f0ea;
+    color: #121212;
     font-family: var(--font-sans);
-    @apply min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-100;
-    background-image: 
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
+    -webkit-font-smoothing: antialiased;
   }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  code, kbd, pre, samp {
-    font-family: var(--font-mono);
-  }
+  ::selection { background: #e8480c; color: #121212; }
+  h1, h2, h3, h4 { font-family: var(--font-mono); letter-spacing: -0.03em; }
+  code, kbd, pre, samp { font-family: var(--font-mono); }
+  :focus-visible { outline: 2px solid #121212; outline-offset: 2px; }
 }
 
-/* ============================================================
-   GLOW EFFECTS
-   ============================================================ */
-.glow-cyan {
-  box-shadow: 0 0 30px -8px var(--cyan-glow), 0 0 60px -20px var(--cyan-glow);
-}
+/* Tugmadagi to'q sariq fon ustida yozuv doim siyoh rangida bo'lsin */
+.text-slate-950 { color: #121212 !important; }
 
-.glow-cyan-sm {
-  box-shadow: 0 0 15px -5px var(--cyan-glow);
-}
+/* Bezak uchun ishlatilgan xira "orb"lar va porlashlar yangi uslubda yo'q */
+.blur-2xl, .blur-3xl { display: none !important; }
+[class*="shadow-["] { box-shadow: none !important; }
+.glow-cyan, .glow-cyan-sm, .glow-purple, .glow-purple-sm, .glow-emerald, .glow-emerald-sm,
+.glow-amber, .glow-indigo { box-shadow: none; }
+.animate-pulse-glow { animation: none; }
 
-.glow-purple {
-  box-shadow: 0 0 30px -8px var(--purple-glow), 0 0 60px -20px var(--purple-glow);
-}
-
-.glow-purple-sm {
-  box-shadow: 0 0 15px -5px var(--purple-glow);
-}
-
-.glow-emerald {
-  box-shadow: 0 0 30px -8px var(--emerald-glow), 0 0 60px -20px var(--emerald-glow);
-}
-
-.glow-emerald-sm {
-  box-shadow: 0 0 15px -5px var(--emerald-glow);
-}
-
-.glow-amber {
-  box-shadow: 0 0 30px -8px var(--amber-glow);
-}
-
-.glow-indigo {
-  box-shadow: 0 0 30px -8px var(--indigo-glow);
-}
-
-/* ============================================================
-   GLASSMORPHISM
-   ============================================================ */
-.glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-light {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.glass-dark {
-  background: rgba(2, 6, 23, 0.7);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(6, 182, 212, 0.1);
-}
-
-/* ============================================================
-   ANIMATED BACKGROUND GRID
-   ============================================================ */
+/* Jadval panjarasi (ilgari "cyber-grid") */
 .cyber-grid {
-  background-image: 
-    linear-gradient(rgba(6, 182, 212, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(6, 182, 212, 0.04) 1px, transparent 1px);
-  background-size: 60px 60px;
-  background-position: -1px -1px;
+  background-image:
+    linear-gradient(rgba(18, 18, 18, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 18, 18, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
-.cyber-grid-dense {
-  background-image: 
-    linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
-  background-size: 30px 30px;
-}
+.btn-primary { border: 1px solid #121212; }
 
-/* ============================================================
-   GRADIENT TEXT
-   ============================================================ */
-.gradient-text-cyan {
-  background: linear-gradient(135deg, #06b6d4 0%, #818cf8 50%, #06b6d4 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 4s linear infinite;
-}
+.section-divider { height: 1px; background: #121212; }
+.stat-value { font-family: var(--font-mono); font-weight: 800; letter-spacing: -0.04em; }
+.particle { display: none; }
 
-.gradient-text-purple {
-  background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #a855f7 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradient-shift 4s linear infinite;
-}
-
-@keyframes gradient-shift {
-  to { background-position: 200% center; }
-}
-
-/* ============================================================
-   ANIMATIONS
-   ============================================================ */
-@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33% { transform: translateY(-12px) rotate(1deg); }
-  66% { transform: translateY(-6px) rotate(-1deg); }
-}
-
-@keyframes float-delayed {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-16px); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 15px -5px var(--cyan-glow); }
-  50% { box-shadow: 0 0 35px -5px var(--cyan-glow), 0 0 60px -15px var(--cyan-glow); }
-}
-
-@keyframes scan-line {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
-
-@keyframes matrix-rain {
-  0% { opacity: 1; transform: translateY(-100%); }
-  100% { opacity: 0; transform: translateY(400%); }
-}
-
-@keyframes data-flow {
-  0% { stroke-dashoffset: 1000; }
-  100% { stroke-dashoffset: 0; }
-}
-
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-@keyframes slide-in-up {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(-20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes rotate-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes rotate-counter {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-360deg); }
-}
-
-@keyframes ripple {
-  0% { transform: scale(0.8); opacity: 1; }
-  100% { transform: scale(2.5); opacity: 0; }
-}
-
-/* Animation utility classes */
-.animate-float { animation: float 6s ease-in-out infinite; }
-.animate-float-delayed { animation: float-delayed 8s ease-in-out infinite 2s; }
-.animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
-.animate-blink { animation: blink 1s step-end infinite; }
-.animate-slide-up { animation: slide-in-up 0.5s ease-out; }
-.animate-slide-right { animation: slide-in-right 0.4s ease-out; }
-.animate-rotate-slow { animation: rotate-slow 20s linear infinite; }
-.animate-rotate-counter { animation: rotate-counter 15s linear infinite; }
-
-/* ============================================================
-   SHIMMER SKELETON
-   ============================================================ */
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255,255,255,0) 0%,
-    rgba(255,255,255,0.05) 50%,
-    rgba(255,255,255,0) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-/* ============================================================
-   NEON BORDERS
-   ============================================================ */
-.neon-border-cyan {
-  border-color: rgba(6, 182, 212, 0.5);
-  box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.2), inset 0 0 20px rgba(6, 182, 212, 0.03);
-}
-
-.neon-border-purple {
-  border-color: rgba(168, 85, 247, 0.5);
-  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.2), inset 0 0 20px rgba(168, 85, 247, 0.03);
-}
-
-/* ============================================================
-   TERMINAL / CODE STYLING
-   ============================================================ */
-.terminal-window {
-  background: #0a0f1e;
-  border: 1px solid rgba(6, 182, 212, 0.2);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.terminal-header {
-  background: rgba(6, 182, 212, 0.05);
-  border-bottom: 1px solid rgba(6, 182, 212, 0.1);
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.terminal-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-/* ============================================================
-   CUSTOM SCROLLBAR
-   ============================================================ */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #06b6d4, #4f46e5);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #22d3ee, #6366f1); }
-::-webkit-scrollbar-corner { background: transparent; }
-
-/* Hide scrollbar but keep scroll */
+::-webkit-scrollbar-thumb { background: #a9a69b; }
+::-webkit-scrollbar-thumb:hover { background: #121212; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* ============================================================
-   CARD HOVER EFFECTS
-   ============================================================ */
-.card-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card-hover:hover {
-  transform: translateY(-4px) scale(1.005);
-  box-shadow: 0 20px 60px -10px rgba(0,0,0,0.4), 0 0 30px -8px var(--cyan-glow);
-}
-
-/* ============================================================
-   BUTTON EFFECTS
-   ============================================================ */
-.btn-primary {
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-primary::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-  transition: left 0.5s ease;
-}
-
-.btn-primary:hover::before {
-  left: 100%;
-}
-
-/* ============================================================
-   SECTION DIVIDER
-   ============================================================ */
-.section-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(6,182,212,0.3) 30%, rgba(99,102,241,0.3) 70%, transparent 100%);
-}
-
-/* ============================================================
-   INPUT STYLES
-   ============================================================ */
-.input-cyber {
-  background: rgba(2, 6, 23, 0.6);
-  border: 1px solid rgba(6, 182, 212, 0.15);
-  transition: all 0.3s ease;
-}
-
-.input-cyber:focus {
-  background: rgba(2, 6, 23, 0.8);
-  border-color: rgba(6, 182, 212, 0.5);
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1), 0 0 20px -5px rgba(6, 182, 212, 0.2);
-  outline: none;
-}
-
-/* Light mode input */
-.dark .input-cyber { /* handled above */ }
-:not(.dark) .input-cyber {
-  background: rgba(255,255,255,0.9);
-  border-color: rgba(6, 182, 212, 0.2);
-}
-
-/* ============================================================
-   BADGE / PILL STYLES
-   ============================================================ */
-.badge-cyber {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  letter-spacing: 0.05em;
-  border: 1px solid;
-}
-
-/* ============================================================
-   TAB UNDERLINE ANIMATION
-   ============================================================ */
-.tab-indicator {
-  position: relative;
-}
-
-.tab-indicator::after {
-  content: '';
-  position: absolute;
-  bottom: -2px; left: 50%;
-  width: 0; height: 2px;
-  background: linear-gradient(90deg, #06b6d4, #818cf8);
-  transition: all 0.3s ease;
-  transform: translateX(-50%);
-  border-radius: 1px;
-}
-
-.tab-indicator.active::after, 
-.tab-indicator:hover::after {
-  width: 80%;
-}
-
-/* ============================================================
-   HERO FLOATING PARTICLES
-   ============================================================ */
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0.4;
-}
-
-/* ============================================================
-   STAT COUNTER STYLE
-   ============================================================ */
-.stat-value {
-  font-family: var(--font-mono);
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  line-height: 1;
-}
-
-/* ============================================================
-   PROGRESS BARS
-   ============================================================ */
-.progress-bar {
-  height: 3px;
-  border-radius: 9999px;
-  background: rgba(255,255,255,0.1);
-  overflow: hidden;
-}
-
-.progress-bar-fill {
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #06b6d4, #818cf8);
-  animation: slide-in-right 1s ease-out;
-}
-
-/* ============================================================
-   RANGE INPUT STYLING
-   ============================================================ */
+/* Slayder */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
-  border-radius: 3px;
+  height: 4px;
+  background: #cac7bc;
   cursor: pointer;
-  outline: none;
 }
-
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #06b6d4, #818cf8);
+  background: #121212;
+  border: 2px solid #f1f0ea;
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
-  transition: all 0.2s ease;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; background: #121212; border: 2px solid #f1f0ea; border-radius: 0;
 }
 
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-  box-shadow: 0 0 20px rgba(6, 182, 212, 0.8);
-}
-
-/* ============================================================
-   TOOLTIP
-   ============================================================ */
-[data-tooltip] {
-  position: relative;
-}
-
-[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  background: rgba(2, 6, 23, 0.95);
-  color: #e2e8f0;
-  font-size: 11px;
-  white-space: nowrap;
-  border-radius: 6px;
-  border: 1px solid rgba(6, 182, 212, 0.2);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  z-index: 100;
-}
-
-[data-tooltip]:hover::after { opacity: 1; }
-
-/* ============================================================
-   SECTION ENTRY ANIMATION
-   ============================================================ */
+/* Bo'lim almashganda yengil kirish */
 @keyframes section-enter {
-  from { 
-    opacity: 0; 
-    transform: translateY(15px); 
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
+.section-enter { animation: section-enter 0.25s ease-out both; }
 
-.section-enter {
-  animation: section-enter 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
+/* Bosh sahifadagi alifbo tasmasi va laboratoriya kataklari */
+.lab-cell { transition: background-color 0.12s, color 0.12s; }
+.lab-cell:hover, .lab-cell:focus-visible { background: #121212; color: #f1f0ea; }
+.lab-cell:hover .lab-cell-muted, .lab-cell:focus-visible .lab-cell-muted { color: #cac7bc; }
+.ledger-row { transition: background-color 0.12s; }
+.ledger-row:hover { background: #e6e4dc; }
 
-/* ============================================================
-   MATRIX NUMBER ANIMATION (hero decoration)
-   ============================================================ */
-@keyframes fall {
-  0% { opacity: 0; transform: translateY(-20px); }
-  10% { opacity: 1; }
-  90% { opacity: 0.3; }
-  100% { opacity: 0; transform: translateY(100px); }
-}
-
-/* ============================================================
-   LIGHT MODE OVERRIDES
-   ============================================================ */
-:not(.dark) body {
-  background-image: 
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(6, 182, 212, 0.05) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(99, 102, 241, 0.04) 0%, transparent 50%);
-}
-
-:not(.dark) .cyber-grid {
-  background-image: 
-    linear-gradient(rgba(6, 182, 212, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(6, 182, 212, 0.06) 1px, transparent 1px);
-}
-
-/* Accessibility: harakatni kamaytirish sozlamasini hurmat qilish */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -539,9 +207,4 @@ input[type="range"]::-webkit-slider-thumb:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }

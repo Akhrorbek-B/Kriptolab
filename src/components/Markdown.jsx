@@ -187,7 +187,7 @@ function Markdown({ source, className = '' }) {
               <blockquote
                 key={key}
                 className={`rounded-xl border-l-4 px-4 py-3 ${
-                  warn ? 'border-amber-500 bg-amber-500/5 text-amber-100/90' : 'border-cyan-500 bg-cyan-500/5 text-slate-200'
+                  warn ? 'border-amber-500 bg-amber-500/5 text-amber-200/90' : 'border-cyan-500 bg-cyan-500/5 text-slate-200'
                 }`}
               >
                 {renderInline(b.text, key)}

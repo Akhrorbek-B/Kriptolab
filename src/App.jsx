@@ -7,7 +7,6 @@ import { useLanguage } from './context/languageStore';
 import useHashRoute from './hooks/useHashRoute';
 import {
   Lock, Binary, KeyRound, Fingerprint, SlidersHorizontal,
-  ShieldCheck, Heart, Zap, Shield,
 } from 'lucide-react';
 
 // Bo'limlar faqat kerak bo'lganda yuklanadi (code-splitting) — birinchi ochilish tezlashadi.
@@ -35,32 +34,24 @@ const Glossary = lazy(() => import('./components/Glossary/Glossary'));
 function SectionLoader() {
   return (
     <div className="flex items-center justify-center py-24" role="status" aria-live="polite">
-      <div className="w-8 h-8 rounded-full border-2 border-slate-700 border-t-cyan-400 animate-spin" />
+      <div className="w-8 h-8 rounded-full border-2 border-slate-800 border-t-cyan-500 animate-spin" />
       <span className="sr-only">Yuklanmoqda…</span>
     </div>
   );
 }
 
-// Sub-tab pill component
-function SubTabs({ tabs, active, onChange, color = 'cyan' }) {
-  const colorMap = {
-    amber: 'bg-amber-500 text-slate-950',
-    cyan: 'bg-cyan-500 text-slate-950',
-    purple: 'bg-purple-600 text-white',
-    emerald: 'bg-emerald-500 text-slate-950',
-    sky: 'bg-sky-500 text-slate-950',
-  };
-  
+// Bo'lim ichidagi tablar: jadval qatori ko'rinishida, faol tab qora
+function SubTabs({ tabs, active, onChange }) {
   return (
-    <div className="flex flex-wrap gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800/80 backdrop-blur-sm">
-      {tabs.map(tab => (
+    <div role="tablist" className="flex flex-wrap border-t border-l border-slate-50 font-mono text-xs">
+      {tabs.map((tab) => (
         <button
           key={tab.id}
+          role="tab"
+          aria-selected={active === tab.id}
           onClick={() => onChange(tab.id)}
-          className={`px-3.5 py-1.5 text-xs rounded-lg font-semibold transition-all duration-200 ${
-            active === tab.id
-              ? `${colorMap[color]} shadow-sm scale-[1.02]`
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+          className={`px-3.5 py-2.5 border-r border-b border-slate-50 font-semibold ${
+            active === tab.id ? 'bg-slate-50 text-[#f1f0ea]' : 'hover:bg-slate-800'
           }`}
         >
           {tab.label}
@@ -70,23 +61,14 @@ function SubTabs({ tabs, active, onChange, color = 'cyan' }) {
   );
 }
 
-// Section header component
-function SectionHeader({ title, desc, icon: Icon, iconColor, accentColor, children }) {
+// Bo'lim sarlavhasi: katta monospace sarlavha va ostida qora chiziq
+function SectionHeader({ title, desc, children }) {
   return (
-    <div className="relative flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-800/60">
-      {/* Left accent line */}
-      <div className={`absolute left-0 bottom-0 h-px w-24 ${accentColor}`} />
-      
-      <div className="flex items-center gap-3">
-        <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${iconColor} flex items-center justify-center shadow-lg flex-shrink-0`}>
-          <Icon className="w-4.5 h-4.5 text-white" />
-        </div>
-        <div>
-          <h2 className="text-lg font-extrabold text-white leading-tight">{title}</h2>
-          <p className="text-xs text-slate-400 mt-0.5">{desc}</p>
-        </div>
+    <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-slate-50">
+      <div className="flex flex-col gap-1.5">
+        <h2 className="m-0 text-3xl sm:text-4xl font-extrabold leading-tight">{title}</h2>
+        <p className="m-0 text-sm text-slate-500">{desc}</p>
       </div>
-
       {children}
     </div>
   );
@@ -155,13 +137,9 @@ export default function App() {
 
         {/* Home */}
         {(activeTab === 'home' || !knownTabs.includes(activeTab)) && (
-          <div className="space-y-16">
-            <Hero
-              setActiveTab={setActiveTab}
-              onOpenTheory={() => setIsTheoryOpen(true)}
-            />
+          <Hero navigate={navigate}>
             <CourseRoadmap navigate={navigate} />
-          </div>
+          </Hero>
         )}
 
         {/* Course — 0 dan o'quv kursi */}
@@ -327,90 +305,37 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Premium Footer */}
-      <footer className="relative mt-16 border-t border-slate-800/60 bg-slate-950 overflow-hidden">
-        {/* Background decoration */}
-        <div className="absolute inset-0 cyber-grid opacity-20 pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-full bg-gradient-to-b from-cyan-500/30 to-transparent pointer-events-none" />
-        
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          {/* Main footer content */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-            
-            {/* Brand */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center">
-                  <ShieldCheck className="w-4 h-4 text-white" />
-                </div>
-                <span className="font-black text-lg bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
-                  KriptoLab
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed max-w-xs">
-                {t('footer.title')}
-              </p>
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Zap className="w-3 h-3 text-cyan-500" />
-                <span>Ro'yxatdan o'tishsiz · Ochiq manba</span>
-              </div>
-            </div>
-
-            {/* Sections */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">Bo'limlar</h3>
-              <div className="grid grid-cols-2 gap-1">
-                {[
-                  { label: "O'quv kursi (0 dan)", tab: 'course' },
-                  { label: 'Klassik Shifrlar', tab: 'classical' },
-                  { label: 'Zamonaviy AES', tab: 'modern' },
-                  { label: 'Asimmetrik (RSA)', tab: 'asymmetric' },
-                  { label: 'Xesh & Imzo', tab: 'hashing' },
-                  { label: 'Kripto Qurollar', tab: 'tools' },
-                  { label: 'Viktorina', tab: 'quiz' },
-                  { label: 'CTF Arena', tab: 'ctf' },
-                  { label: "Atamalar lug'ati", tab: 'glossary' },
-                ].map((item) => (
-                  <button
-                    key={item.tab}
-                    onClick={() => setActiveTab(item.tab)}
-                    className="text-left text-xs text-slate-500 hover:text-cyan-400 transition-colors py-0.5"
-                  >
-                    → {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Info */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">Haqida</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                {t('footer.desc')}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {['AES-128', 'RSA', 'SHA-256', 'ECC', 'CTF'].map((tag) => (
-                  <span key={tag} className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/50">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
+      <footer className="border-t border-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-wrap gap-x-16 gap-y-8 justify-between">
+          <div className="flex flex-col gap-2 max-w-xs">
+            <span className="font-mono font-extrabold text-lg tracking-tight">KriptoLab</span>
+            <p className="m-0 text-sm text-slate-500">O'zbek tilidagi bepul kriptografiya qo'llanmasi. Ochiq manba, ro'yxatdan o'tishsiz.</p>
           </div>
-
-          {/* Bottom bar */}
-          <div className="section-divider mb-6" />
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-            <div className="flex items-center gap-2">
-              <Shield className="w-3.5 h-3.5 text-cyan-600" />
-              <span className="font-semibold text-slate-500">KriptoLab</span>
-              <span>—</span>
-              <span>Ta'lim maqsadlari uchun © {new Date().getFullYear()}</span>
-            </div>
-            <div className="flex items-center gap-1 text-slate-600">
-              <Heart className="w-3 h-3 text-red-500 fill-red-500" />
-              <span>O'zbek tilidagi bepul ta'lim loyihasi</span>
-            </div>
+          <nav aria-label="Pastki menyu" className="grid grid-cols-2 sm:grid-cols-3 gap-x-10 gap-y-1">
+            {[
+              { label: "O'quv kursi", tab: 'course' },
+              { label: 'Klassik shifrlar', tab: 'classical' },
+              { label: 'AES va rejimlar', tab: 'modern' },
+              { label: 'Ochiq kalit', tab: 'asymmetric' },
+              { label: 'Xesh va imzo', tab: 'hashing' },
+              { label: 'Qurollar', tab: 'tools' },
+              { label: 'Viktorina', tab: 'quiz' },
+              { label: 'CTF Arena', tab: 'ctf' },
+              { label: "Lug'at", tab: 'glossary' },
+            ].map((item) => (
+              <button
+                key={item.tab}
+                onClick={() => setActiveTab(item.tab)}
+                className="text-left font-mono text-xs text-slate-500 hover:text-white underline-offset-4 hover:underline py-1.5"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="border-t border-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 font-mono text-xs text-slate-500">
+            KriptoLab · ta'lim maqsadlari uchun · {new Date().getFullYear()}
           </div>
         </div>
       </footer>

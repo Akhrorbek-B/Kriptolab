@@ -222,7 +222,7 @@ export default function CaesarCipher() {
           <div className="relative w-56 h-56 flex items-center justify-center">
             {/* Outer Ring (Static Plaintext) */}
             <svg className="w-full h-full transform -rotate-90">
-              <circle cx="112" cy="112" r="102" fill="none" stroke="#cbd5e1" strokeWidth="20" className="dark:stroke-slate-800" />
+              <circle cx="112" cy="112" r="102" fill="none" stroke="#2e2d29" strokeWidth="20" className="dark:stroke-slate-800" />
               {alphabet.map((char, i) => {
                 const angle = (i / 26) * 2 * Math.PI;
                 const x = 112 + 102 * Math.cos(angle);
@@ -252,7 +252,7 @@ export default function CaesarCipher() {
               style={{ transform: `rotate(${(shift / 26) * 360}deg)` }}
             >
               <svg className="w-full h-full transform -rotate-90">
-                <circle cx="72" cy="72" r="62" fill="#f8fafc" stroke="#06b6d4" strokeWidth="18" strokeOpacity="0.4" className="dark:fill-slate-950" />
+                <circle cx="72" cy="72" r="62" fill="#121212" stroke="#e8480c" strokeWidth="18" strokeOpacity="0.4" className="dark:fill-slate-950" />
                 {alphabet.map((char, i) => {
                   const angle = (i / 26) * 2 * Math.PI;
                   const x = 72 + 62 * Math.cos(angle);
@@ -262,7 +262,7 @@ export default function CaesarCipher() {
                       key={char}
                       x={x}
                       y={y}
-                      fill="#22d3ee"
+                      fill="#e8480c"
                       fontSize="9"
                       fontWeight="bold"
                       textAnchor="middle"

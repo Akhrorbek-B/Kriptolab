@@ -129,7 +129,7 @@ function RealCurve() {
           {!same && (
             <label className="block">
               <div className="flex justify-between text-xs mb-1">
-                <span className="text-blue-300 font-bold">Q nuqta</span>
+                <span className="text-white font-bold">Q nuqta</span>
                 <button onClick={() => setQNeg(!qNeg)} className="text-[11px] text-slate-400 hover:text-white">y belgisini almashtirish</button>
               </div>
               <input type="range" min="0" max="1" step="0.005" value={qi} onChange={(e) => setQi(parseFloat(e.target.value))} className="w-full accent-blue-400" />
@@ -140,7 +140,7 @@ function RealCurve() {
         {P && Q && (
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] space-y-1 text-slate-400">
             <div><span className="text-cyan-300">P</span> = ({fmt(P.x)}, {fmt(P.y)})</div>
-            <div><span className="text-blue-300">Q</span> = ({fmt(Q.x)}, {fmt(Q.y)})</div>
+            <div><span className="text-white">Q</span> = ({fmt(Q.x)}, {fmt(Q.y)})</div>
             {R && (
               <>
                 <div className="pt-1 border-t border-slate-800">
@@ -167,33 +167,33 @@ function RealCurve() {
               <clipPath id="ecc-clip"><rect x="0" y="0" width={W} height={H} /></clipPath>
             </defs>
             {Array.from({ length: X_MAX - X_MIN + 1 }, (_, i) => X_MIN + i).map((x) => (
-              <line key={`gx${x}`} x1={sx(x)} y1="0" x2={sx(x)} y2={H} stroke="#1e293b" strokeWidth="0.5" />
+              <line key={`gx${x}`} x1={sx(x)} y1="0" x2={sx(x)} y2={H} stroke="#dedcd3" strokeWidth="0.5" />
             ))}
-            <line x1="0" y1={sy(0)} x2={W} y2={sy(0)} stroke="#475569" strokeWidth="1" />
-            <line x1={sx(0)} y1="0" x2={sx(0)} y2={H} stroke="#475569" strokeWidth="1" />
-            <text x={W - 12} y={sy(0) - 5} fill="#64748b" fontSize="10">x</text>
-            <text x={sx(0) + 5} y={12} fill="#64748b" fontSize="10">y</text>
+            <line x1="0" y1={sy(0)} x2={W} y2={sy(0)} stroke="#cac7bc" strokeWidth="1" />
+            <line x1={sx(0)} y1="0" x2={sx(0)} y2={H} stroke="#cac7bc" strokeWidth="1" />
+            <text x={W - 12} y={sy(0) - 5} fill="#77756d" fontSize="10">x</text>
+            <text x={sx(0) + 5} y={12} fill="#77756d" fontSize="10">y</text>
             <g clipPath="url(#ecc-clip)">
-              {paths.map((d, i) => <path key={i} d={d} fill="none" stroke="#ec4899" strokeWidth="2.5" />)}
-              {line && <line {...line} stroke="#38bdf8" strokeWidth="1.3" strokeDasharray="5 3" />}
-              {infinity && <line x1={sx(P.x)} y1="0" x2={sx(P.x)} y2={H} stroke="#fbbf24" strokeWidth="1.3" strokeDasharray="5 3" />}
+              {paths.map((d, i) => <path key={i} d={d} fill="none" stroke="#121212" strokeWidth="2.5" />)}
+              {line && <line {...line} stroke="#e8480c" strokeWidth="1.3" strokeDasharray="5 3" />}
+              {infinity && <line x1={sx(P.x)} y1="0" x2={sx(P.x)} y2={H} stroke="#b07c00" strokeWidth="1.3" strokeDasharray="5 3" />}
               {R && visible(R) && visible(R.third) && (
-                <line x1={sx(R.x)} y1={sy(R.third.y)} x2={sx(R.x)} y2={sy(R.y)} stroke="#a855f7" strokeWidth="1.3" strokeDasharray="2 2" />
+                <line x1={sx(R.x)} y1={sy(R.third.y)} x2={sx(R.x)} y2={sy(R.y)} stroke="#121212" strokeWidth="1.3" strokeDasharray="2 2" />
               )}
               {R && visible(R.third) && (
                 <>
-                  <circle cx={sx(R.third.x)} cy={sy(R.third.y)} r="4" fill="#64748b" />
-                  <text x={sx(R.third.x) + 7} y={sy(R.third.y) + 4} fill="#94a3b8" fontSize="10">−R</text>
+                  <circle cx={sx(R.third.x)} cy={sy(R.third.y)} r="4" fill="#77756d" />
+                  <text x={sx(R.third.x) + 7} y={sy(R.third.y) + 4} fill="#5a5a55" fontSize="10">−R</text>
                 </>
               )}
-              {P && <circle cx={sx(P.x)} cy={sy(P.y)} r="5" fill="#06b6d4" />}
-              {P && <text x={sx(P.x) - 14} y={sy(P.y) - 8} fill="#22d3ee" fontSize="11" fontWeight="bold">P</text>}
-              {Q && !same && <circle cx={sx(Q.x)} cy={sy(Q.y)} r="5" fill="#3b82f6" />}
-              {Q && !same && <text x={sx(Q.x) + 8} y={sy(Q.y) - 8} fill="#60a5fa" fontSize="11" fontWeight="bold">Q</text>}
+              {P && <circle cx={sx(P.x)} cy={sy(P.y)} r="5" fill="#e8480c" />}
+              {P && <text x={sx(P.x) - 14} y={sy(P.y) - 8} fill="#e8480c" fontSize="11" fontWeight="bold">P</text>}
+              {Q && !same && <circle cx={sx(Q.x)} cy={sy(Q.y)} r="5" fill="#121212" />}
+              {Q && !same && <text x={sx(Q.x) + 8} y={sy(Q.y) - 8} fill="#121212" fontSize="11" fontWeight="bold">Q</text>}
               {R && visible(R) && (
                 <>
-                  <circle cx={sx(R.x)} cy={sy(R.y)} r="6" fill="#10b981" />
-                  <text x={sx(R.x) + 8} y={sy(R.y) + (R.y > 0 ? -8 : 14)} fill="#34d399" fontSize="11" fontWeight="bold">R</text>
+                  <circle cx={sx(R.x)} cy={sy(R.y)} r="6" fill="#0b8a5f" />
+                  <text x={sx(R.x) + 8} y={sy(R.y) + (R.y > 0 ? -8 : 14)} fill="#0b8a5f" fontSize="11" fontWeight="bold">R</text>
                 </>
               )}
             </g>
@@ -260,8 +260,8 @@ function FiniteCurve() {
           <svg viewBox={`0 0 ${cell * (p + 1) + 10} ${cell * (p + 1) + 10}`} className="w-full max-w-sm h-auto font-mono" role="img" aria-label="Chekli maydondagi nuqtalar">
             {Array.from({ length: p }, (_, i) => (
               <g key={i}>
-                <text x={cell * (i + 1) + 2} y={cell * (p + 1) + 6} fill="#475569" fontSize="7" textAnchor="middle">{i}</text>
-                <text x={6} y={cell * (p - i) + 3} fill="#475569" fontSize="7" textAnchor="middle">{i}</text>
+                <text x={cell * (i + 1) + 2} y={cell * (p + 1) + 6} fill="#6b6a64" fontSize="7" textAnchor="middle">{i}</text>
+                <text x={6} y={cell * (p - i) + 3} fill="#6b6a64" fontSize="7" textAnchor="middle">{i}</text>
               </g>
             ))}
             {points.map((pt) => {
@@ -273,7 +273,7 @@ function FiniteCurve() {
                   cx={cell * (pt.x + 1) + 2}
                   cy={cell * (p - pt.y)}
                   r={isK || isG ? 6 : 4}
-                  fill={isK ? '#10b981' : isG ? '#06b6d4' : '#ec4899'}
+                  fill={isK ? '#0b8a5f' : isG ? '#e8480c' : '#121212'}
                   opacity={isK || isG ? 1 : 0.7}
                 >
                   <title>({pt.x}, {pt.y})</title>
