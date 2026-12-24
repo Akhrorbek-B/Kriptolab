@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { calculateRsaKeys, rsaEncryptText, rsaDecryptText, isPrime } from '../../utils/asymmetricCiphers';
+import { calculateRsaKeys, rsaEncryptText, rsaDecryptText, isPrime, modPow } from '../../utils/asymmetricCiphers';
 import { KeyRound, Lock, Unlock, Calculator, Sparkles } from 'lucide-react';
 
 export default function RsaVisualizer() {
@@ -24,7 +24,7 @@ export default function RsaVisualizer() {
   const firstChar = message[0] || 'A';
   const mCode = BigInt(firstChar.charCodeAt(0));
   const cCode = (rsa && rsa.isValid && mCode < rsa.n)
-    ? (mCode ** rsa.e % rsa.n).toString()
+    ? modPow(mCode, rsa.e, rsa.n).toString()
     : '-';
 
   return (
@@ -127,6 +127,11 @@ export default function RsaVisualizer() {
                 onChange={(e) => setEVal(parseInt(e.target.value) || 3)}
                 className="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm font-mono text-cyan-300 font-bold focus:outline-none focus:border-cyan-500"
               />
+              {rsa && rsa.e !== BigInt(eVal) && (
+                <p className="mt-1.5 text-[11px] text-amber-300">
+                  e = {eVal} yaroqsiz (1 &lt; e &lt; φ va EKUB(e, φ) = 1 bo'lishi kerak), shuning uchun avtomatik e = {rsa.e.toString()} tanlandi.
+                </p>
+              )}
             </div>
           </div>
         </div>

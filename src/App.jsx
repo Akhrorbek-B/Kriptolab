@@ -3,7 +3,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CourseRoadmap from './components/Course/CourseRoadmap';
 import ErrorBoundary from './components/ErrorBoundary';
-import { useLanguage } from './context/LanguageContext';
+import { useLanguage } from './context/languageStore';
 import useHashRoute from './hooks/useHashRoute';
 import {
   Lock, Binary, KeyRound, Fingerprint, SlidersHorizontal,
@@ -30,6 +30,7 @@ const ConverterTool = lazy(() => import('./components/Tools/ConverterTool'));
 const QuizArena = lazy(() => import('./components/Quiz/QuizArena'));
 const CtfArena = lazy(() => import('./components/CTF/CtfArena'));
 const TheoryModal = lazy(() => import('./components/Theory/TheoryModal'));
+const Glossary = lazy(() => import('./components/Glossary/Glossary'));
 
 function SectionLoader() {
   return (
@@ -135,7 +136,7 @@ export default function App() {
   const asymmetricSubTab = subOf(asymmetricTabs);
   const hashingSubTab = subOf(hashingTabs);
   const toolsSubTab = subOf(toolsTabs);
-  const knownTabs = ['home', 'course', 'classical', 'modern', 'asymmetric', 'hashing', 'tools', 'quiz', 'ctf'];
+  const knownTabs = ['home', 'course', 'classical', 'modern', 'asymmetric', 'hashing', 'tools', 'quiz', 'ctf', 'glossary'];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
@@ -148,7 +149,7 @@ export default function App() {
       />
 
       {/* Main Content */}
-      <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main" tabIndex={-1} className="focus:outline-none flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
        <ErrorBoundary resetKey={`${route.tab}/${route.sub}`}>
        <Suspense fallback={<SectionLoader />}>
 
@@ -301,16 +302,19 @@ export default function App() {
         {/* Quiz */}
         {activeTab === 'quiz' && (
           <div className="section-enter">
-            <QuizArena />
+            <QuizArena navigate={navigate} />
           </div>
         )}
 
         {/* CTF Challenge Zone */}
         {activeTab === 'ctf' && (
           <div className="section-enter">
-            <CtfArena />
+            <CtfArena navigate={navigate} />
           </div>
         )}
+
+        {/* Glossary */}
+        {activeTab === 'glossary' && <Glossary navigate={navigate} />}
 
        </Suspense>
        </ErrorBoundary>
@@ -348,7 +352,7 @@ export default function App() {
               </p>
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <Zap className="w-3 h-3 text-cyan-500" />
-                <span>Oflayn ishlaydi · Ochiq manba</span>
+                <span>Ro'yxatdan o'tishsiz · Ochiq manba</span>
               </div>
             </div>
 
@@ -365,6 +369,7 @@ export default function App() {
                   { label: 'Kripto Qurollar', tab: 'tools' },
                   { label: 'Viktorina', tab: 'quiz' },
                   { label: 'CTF Arena', tab: 'ctf' },
+                  { label: "Atamalar lug'ati", tab: 'glossary' },
                 ].map((item) => (
                   <button
                     key={item.tab}
@@ -403,9 +408,8 @@ export default function App() {
               <span>Ta'lim maqsadlari uchun © {new Date().getFullYear()}</span>
             </div>
             <div className="flex items-center gap-1 text-slate-600">
-              <span>Made with</span>
-              <Heart className="w-3 h-3 text-red-500 fill-red-500 animate-pulse" />
-              <span>for education</span>
+              <Heart className="w-3 h-3 text-red-500 fill-red-500" />
+              <span>O'zbek tilidagi bepul ta'lim loyihasi</span>
             </div>
           </div>
         </div>

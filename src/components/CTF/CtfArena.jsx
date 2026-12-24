@@ -1,214 +1,168 @@
-import React, { useState, useMemo } from 'react';
-import { CTF_CHALLENGES_DATA } from '../../data/ctfData';
+import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import confetti from 'canvas-confetti';
-import { Flag, CheckCircle2, Search, Filter, ChevronDown, ChevronUp, Terminal, BookOpen, Trophy, Shield, RotateCcw, Send, Eye, EyeOff } from 'lucide-react';
+import {
+  Flag, CheckCircle2, Search, ChevronDown, Trophy, RotateCcw, Send, Lightbulb, BookOpen,
+  FlaskConical, Terminal, PenLine, Copy, Check, Eye, XCircle,
+} from 'lucide-react';
+import { CTF_CHALLENGES } from '../../data/ctfData';
+import { normalizeFlag } from '../../data/ctfNormalize';
+import { sha256Sync } from '../../utils/hashingUtils';
+import Markdown from '../Markdown';
 
-// ── Difficulty badge color map ─────────────────────────────────────────
-const DIFF_STYLES = {
-  'Oson':  'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+// ── Progress (localStorage) ─────────────────────────────────────────────
+const KEY = 'kriptolab.ctf.v2';
+const EMPTY = { solved: [], revealed: [] };
+let cache = null;
+const listeners = new Set();
+function read() {
+  if (cache) return cache;
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) || 'null') || EMPTY;
+    cache = { solved: p.solved || [], revealed: p.revealed || [] };
+  } catch {
+    cache = EMPTY;
+  }
+  return cache;
+}
+function write(next) {
+  cache = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    /* private rejim */
+  }
+  listeners.forEach((l) => l());
+}
+const subscribe = (cb) => {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+};
+
+const DIFF = {
+  Oson: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
   "O'rta": 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-  'Qiyin': 'bg-red-500/10 text-red-400 border-red-500/30',
+  Qiyin: 'bg-red-500/10 text-red-400 border-red-500/30',
+};
+const TOOL = {
+  "Qog'oz": { icon: PenLine, label: "Qog'oz va qalam", cls: 'text-amber-300' },
+  Laboratoriya: { icon: FlaskConical, label: 'KriptoLab laboratoriyasi', cls: 'text-cyan-300' },
+  Skript: { icon: Terminal, label: 'Python / skript', cls: 'text-purple-300' },
 };
 
-const TIER_ICON = { 1: BookOpen, 2: Terminal };
-const TIER_LABEL = { 1: "Qog'oz / Manual", 2: "Kompyuter / Skript" };
-const TIER_COLOR = {
-  1: 'from-amber-500 to-orange-600',
-  2: 'from-cyan-500 to-blue-600',
-};
-
-// ── Category badge colors ──────────────────────────────────────────────
-const CAT_COLORS = {
-  Caesar:              'bg-amber-500/10 text-amber-300',
-  Affine:              'bg-orange-500/10 text-orange-300',
-  Vigenere:            'bg-yellow-500/10 text-yellow-300',
-  Playfair:            'bg-lime-500/10 text-lime-300',
-  'Rail Fence':        'bg-green-500/10 text-green-300',
-  Atbash:              'bg-teal-500/10 text-teal-300',
-  AES:                 'bg-cyan-500/10 text-cyan-300',
-  'Block Modes':       'bg-sky-500/10 text-sky-300',
-  DES:                 'bg-blue-500/10 text-blue-300',
-  RSA:                 'bg-purple-500/10 text-purple-300',
-  'Diffie-Hellman':    'bg-violet-500/10 text-violet-300',
-  Hash:                'bg-emerald-500/10 text-emerald-300',
-  'Digital Signature': 'bg-pink-500/10 text-pink-300',
-  HMAC:                'bg-rose-500/10 text-rose-300',
-  PKI:                 'bg-fuchsia-500/10 text-fuchsia-300',
-  Frequency:           'bg-indigo-500/10 text-indigo-300',
-  History:             'bg-slate-500/10 text-slate-300',
-  'Caesar Brute':      'bg-red-500/10 text-red-300',
-  XOR:                 'bg-cyan-500/10 text-cyan-300',
-  Base64:              'bg-blue-500/10 text-blue-300',
-  Padding:             'bg-yellow-500/10 text-yellow-300',
-  CyberChef:           'bg-emerald-500/10 text-emerald-300',
-  Steganography:       'bg-violet-500/10 text-violet-300',
-  Encoding:            'bg-teal-500/10 text-teal-300',
-  Advanced:            'bg-red-500/10 text-red-300',
-};
-
-
-/**
- * Individual challenge card component
- */
-function ChallengeCard({ challenge, solved, onSubmit }) {
+function ChallengeCard({ c, solved, revealed, onSolve, onReveal, navigate }) {
+  const [open, setOpen] = useState(false);
   const [answer, setAnswer] = useState('');
-  const [hintVisible, setHintVisible] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [hintsShown, setHintsShown] = useState(0);
   const [feedback, setFeedback] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const Tool = TOOL[c.tool] || TOOL["Qog'oz"];
 
-  const TierIcon = TIER_ICON[challenge.tier] || Flag;
-  const diffStyle = DIFF_STYLES[challenge.difficulty] || DIFF_STYLES['Oson'];
-  const catColor = CAT_COLORS[challenge.category] || 'bg-slate-500/10 text-slate-300';
-
-  const handleSubmit = async () => {
+  const submit = (e) => {
+    e.preventDefault();
     if (!answer.trim()) return;
-    setSubmitting(true);
-    setFeedback(null);
-
-    // Try server-side validation first, fall back to local comparison
-    try {
-      const response = await fetch('http://localhost:8000/api/v1/ctf/validate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ challenge_id: challenge.id, flag: answer.trim() }),
-      });
-      if (response.ok) {
-        const data = await response.json();
-        setFeedback(data);
-        if (data.valid) {
-          onSubmit(challenge.id, true);
-          try { confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } }); } catch {}
-        }
-        setSubmitting(false);
-        return;
-      }
-    } catch {
-      // Backend not running — that's okay for dev
+    const ok = sha256Sync(normalizeFlag(answer)) === c.answerHash;
+    if (ok) {
+      setFeedback({ ok: true, msg: "To'g'ri! Bayroq qabul qilindi." });
+      onSolve(c.id);
+    } else {
+      setFeedback({ ok: false, msg: "Noto'g'ri. Javob formatini tekshiring yoki maslahatdan foydalaning." });
     }
-
-    // Fallback: Flag format validation (basic check)
-    const isCorrectFormat = answer.trim().toUpperCase().startsWith('UZINFOSEC{');
-    setFeedback({
-      valid: false,
-      message: isCorrectFormat
-        ? '⚠️ Backend server is not running. Start the backend to validate flags.'
-        : '❌ Invalid flag format. Flags should be: UZINFOSEC{...}',
-      points: 0,
-    });
-    setSubmitting(false);
   };
 
+  const copy = () => {
+    navigator.clipboard?.writeText(c.data);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const done = solved || revealed;
+
   return (
-    <div
-      className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
-        solved
-          ? 'bg-emerald-950/20 border-emerald-700/50 glow-emerald-sm'
-          : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
-      }`}
-    >
-      {/* Card header — always visible */}
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="w-full text-left p-4 flex items-start gap-3 group"
-      >
-        {/* Icon */}
-        <div className={`w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center bg-gradient-to-br ${TIER_COLOR[challenge.tier]} shadow-md`}>
-          {solved
-            ? <CheckCircle2 className="w-4 h-4 text-white" />
-            : <TierIcon className="w-4 h-4 text-white" />
-          }
+    <div className={`rounded-2xl border overflow-hidden transition-colors ${solved ? 'bg-emerald-950/20 border-emerald-700/50' : revealed ? 'bg-slate-900/40 border-slate-700' : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'}`}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full text-left p-4 flex items-start gap-3">
+        <div className={`w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center ${solved ? 'bg-emerald-600' : 'bg-slate-800'}`}>
+          {solved ? <CheckCircle2 className="w-4 h-4 text-white" /> : <Flag className="w-4 h-4 text-slate-300" />}
         </div>
-
         <div className="flex-1 min-w-0 space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-white truncate">
-              #{challenge.id}. {challenge.title}
-            </span>
-            {solved && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">
-                ✓ Solved
-              </span>
-            )}
+          <div className="text-sm font-bold text-white">
+            #{c.id}. {c.title}
           </div>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={`text-[10px] px-1.5 py-0.5 rounded border font-mono ${diffStyle}`}>
-              {challenge.difficulty}
-            </span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded ${catColor}`}>
-              {challenge.category}
-            </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/10 text-yellow-400 font-mono font-bold">
-              {challenge.points} pts
-            </span>
+          <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+            <span className={`px-1.5 py-0.5 rounded border font-mono ${DIFF[c.difficulty]}`}>{c.difficulty}</span>
+            <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">{c.category}</span>
+            <span className={`flex items-center gap-1 ${Tool.cls}`}><Tool.icon className="w-3 h-3" />{Tool.label}</span>
+            {solved && <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">✓ Yechildi</span>}
+            {revealed && !solved && <span className="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">Yechim ko'rilgan</span>}
           </div>
         </div>
-
-        {/* Expand arrow */}
-        <div className="flex-shrink-0 mt-1 text-slate-500 group-hover:text-slate-300 transition-colors">
-          {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+          <span className={`text-sm font-black font-mono ${solved ? 'text-emerald-400' : 'text-amber-400'}`}>{c.points}</span>
+          <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`} />
         </div>
       </button>
 
-      {/* Expanded content */}
-      {expanded && (
-        <div className="px-4 pb-4 space-y-3 border-t border-slate-800/60 pt-3 animate-slide-up">
-          {/* Description */}
-          <p className="text-xs text-slate-300 leading-relaxed">
-            {challenge.description}
-          </p>
-
-          {/* Hint toggle */}
-          <div>
-            <button
-              onClick={() => setHintVisible(!hintVisible)}
-              className="flex items-center gap-1.5 text-[11px] text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
-            >
-              {hintVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
-              {hintVisible ? "Maslahatni yopish" : "💡 Maslahat olish"}
+      {open && (
+        <div className="px-4 pb-4 space-y-3 border-t border-slate-800/60 pt-3">
+          <p className="text-sm text-slate-300 leading-relaxed">{c.story}</p>
+          <div className="relative">
+            <pre className="p-3 pr-10 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-cyan-300 whitespace-pre-wrap break-all">{c.data}</pre>
+            <button onClick={copy} aria-label="Nusxalash" className="absolute top-2 right-2 p-1.5 rounded-md bg-slate-800 text-slate-400 hover:text-white">
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
-            {hintVisible && (
-              <div className="mt-1.5 p-2.5 rounded-lg bg-indigo-950/30 border border-indigo-900/50 text-[11px] text-indigo-300 leading-relaxed font-mono">
-                {challenge.hint}
-              </div>
+          </div>
+          <div className="text-sm text-white font-semibold">🎯 {c.task}</div>
+          <div className="text-[11px] text-slate-500">Javob formati: {c.format}. Bo'shliq va katta-kichik harf farqi yo'q; <span className="font-mono">KRIPTOLAB{'{...}'}</span> ko'rinishida yozish ham mumkin.</div>
+
+          {!done && (
+            <form onSubmit={submit} className="flex gap-2">
+              <input
+                value={answer}
+                onChange={(e) => { setAnswer(e.target.value); setFeedback(null); }}
+                placeholder="Javobingiz…"
+                spellCheck={false}
+                aria-label={`#${c.id} javobi`}
+                className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm font-mono text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+              />
+              <button type="submit" disabled={!answer.trim()} className="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white text-sm font-bold flex items-center gap-1.5">
+                <Send className="w-3.5 h-3.5" /> Tekshirish
+              </button>
+            </form>
+          )}
+          {feedback && (
+            <div className={`text-xs p-2.5 rounded-lg border flex items-center gap-2 ${feedback.ok ? 'bg-emerald-950/40 border-emerald-700 text-emerald-300' : 'bg-red-950/40 border-red-800 text-red-300'}`}>
+              {feedback.ok ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />} {feedback.msg}
+            </div>
+          )}
+
+          {c.hints.slice(0, hintsShown).map((h, i) => (
+            <div key={i} className="text-xs p-2.5 rounded-lg bg-amber-950/20 border border-amber-800/30 text-amber-100/90 flex gap-2">
+              <Lightbulb className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-400" />
+              <span><strong>{i + 1}-maslahat:</strong> {h}</span>
+            </div>
+          ))}
+
+          <div className="flex flex-wrap gap-2">
+            {!done && hintsShown < c.hints.length && (
+              <button onClick={() => setHintsShown(hintsShown + 1)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 flex items-center gap-1.5">
+                <Lightbulb className="w-3.5 h-3.5" /> {hintsShown === 0 ? 'Maslahat' : 'Yana maslahat'} ({hintsShown}/{c.hints.length})
+              </button>
+            )}
+            {c.lab && (
+              <button onClick={() => navigate(c.lab.tab, c.lab.sub)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20 flex items-center gap-1.5">
+                <FlaskConical className="w-3.5 h-3.5" /> Laboratoriyani ochish
+              </button>
+            )}
+            {!done && hintsShown >= c.hints.length && (
+              <button onClick={() => onReveal(c.id)} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:text-white flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5" /> Yechimni ko'rsatish (ball berilmaydi)
+              </button>
             )}
           </div>
 
-          {/* Submit area */}
-          {solved ? (
-            <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-700/60 text-emerald-300 text-xs text-center font-bold flex items-center justify-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Missiya Bajarildi! Flag qabul qilindi.</span>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="UZINFOSEC{your_flag_here}"
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-                  className="flex-1 p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500/60 transition-colors"
-                />
-                <button
-                  onClick={handleSubmit}
-                  disabled={submitting || !answer.trim()}
-                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
-                >
-                  <Send className="w-3 h-3" />
-                  {submitting ? '...' : 'Tekshirish'}
-                </button>
-              </div>
-              {feedback && (
-                <div className={`p-2.5 rounded-lg text-xs font-medium ${
-                  feedback.valid
-                    ? 'bg-emerald-950/40 border border-emerald-700/60 text-emerald-300'
-                    : 'bg-red-950/40 border border-red-700/60 text-red-300'
-                }`}>
-                  {feedback.message}
-                </div>
-              )}
+          {done && (
+            <div className="p-3 rounded-xl bg-slate-950 border border-emerald-900/40 space-y-1">
+              <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> Yechim tahlili</div>
+              <Markdown source={c.solution} className="!text-sm !leading-6" />
             </div>
           )}
         </div>
@@ -217,215 +171,107 @@ function ChallengeCard({ challenge, solved, onSubmit }) {
   );
 }
 
+export default function CtfArena({ navigate }) {
+  const progress = useSyncExternalStore(subscribe, read, () => EMPTY);
+  const solved = new Set(progress.solved);
+  const revealed = new Set(progress.revealed);
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState('all');
+  const [diff, setDiff] = useState('all');
+  const [hideSolved, setHideSolved] = useState(false);
 
-/**
- * Main CTF Arena — Dual-Tier Challenge Zone
- */
-export default function CtfArena() {
-  const [activeTier, setActiveTier] = useState(0); // 0 = all, 1 = tier 1, 2 = tier 2
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
-  const [solvedMap, setSolvedMap] = useState({});
-  const [showFilters, setShowFilters] = useState(false);
+  const categories = useMemo(() => [...new Set(CTF_CHALLENGES.map((c) => c.category))], []);
+  const total = CTF_CHALLENGES.reduce((s, c) => s + c.points, 0);
+  const score = CTF_CHALLENGES.filter((c) => solved.has(c.id)).reduce((s, c) => s + c.points, 0);
 
-  // Derive categories
-  const categories = useMemo(() => {
-    const cats = new Set(CTF_CHALLENGES_DATA.map(c => c.category));
-    return ['', ...Array.from(cats).sort()];
-  }, []);
+  const list = CTF_CHALLENGES.filter((c) => {
+    if (cat !== 'all' && c.category !== cat) return false;
+    if (diff !== 'all' && c.difficulty !== diff) return false;
+    if (hideSolved && solved.has(c.id)) return false;
+    if (query && !`${c.title} ${c.category} ${c.story}`.toLowerCase().includes(query.toLowerCase())) return false;
+    return true;
+  });
 
-  // Filter challenges
-  const filtered = useMemo(() => {
-    return CTF_CHALLENGES_DATA.filter(ch => {
-      if (activeTier && ch.tier !== activeTier) return false;
-      if (categoryFilter && ch.category !== categoryFilter) return false;
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        return (
-          ch.title.toLowerCase().includes(q) ||
-          ch.description.toLowerCase().includes(q) ||
-          ch.category.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [activeTier, categoryFilter, searchQuery]);
-
-  // Stats
-  const totalSolved = Object.values(solvedMap).filter(Boolean).length;
-  const totalPoints = CTF_CHALLENGES_DATA
-    .filter(ch => solvedMap[ch.id])
-    .reduce((sum, ch) => sum + ch.points, 0);
-  const maxPoints = CTF_CHALLENGES_DATA.reduce((sum, ch) => sum + ch.points, 0);
-
-  const handleSolve = (id, success) => {
-    if (success) {
-      setSolvedMap(prev => ({ ...prev, [id]: true }));
+  const onSolve = (id) => {
+    const cur = read();
+    if (cur.solved.includes(id)) return;
+    write({ ...cur, solved: [...cur.solved, id] });
+    try {
+      confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+    } catch {
+      /* confetti ixtiyoriy */
     }
   };
-
-  const resetProgress = () => {
-    if (window.confirm("Barcha natijalarni o'chirmoqchimisiz?")) {
-      setSolvedMap({});
-    }
+  const onReveal = (id) => {
+    const cur = read();
+    if (!cur.revealed.includes(id)) write({ ...cur, revealed: [...cur.revealed, id] });
+  };
+  const reset = () => {
+    if (window.confirm("CTF progressi (yechilgan topshiriqlar) o'chirilsinmi?")) write(EMPTY);
   };
 
   return (
     <div className="space-y-6">
-
-      {/* ── Header Panel ────────────────────────────────────────────── */}
-      <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-500 to-red-600 flex items-center justify-center shadow-lg">
-              <Flag className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h3 className="text-lg font-extrabold text-white flex items-center gap-2">
-                CTF Challenge Zone
-                <span className="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30 font-mono">
-                  {CTF_CHALLENGES_DATA.length} Challenges
-                </span>
-              </h3>
-              <p className="text-[11px] text-slate-400">
-                Flag formati: <code className="text-cyan-400 font-mono">UZINFOSEC{'{'} ... {'}'}</code> — 
-                Tier 1: Qog'ozda yechish • Tier 2: Skript yordamida
-              </p>
-            </div>
-          </div>
-
-          {/* Score display */}
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <div className="text-xs text-slate-400">Yechilgan</div>
-              <div className="text-lg font-black font-mono text-yellow-400">
-                {totalSolved}<span className="text-slate-600">/{CTF_CHALLENGES_DATA.length}</span>
-              </div>
-            </div>
-            <div className="w-px h-10 bg-slate-800" />
-            <div className="text-right">
-              <div className="text-xs text-slate-400">Ballar</div>
-              <div className="text-lg font-black font-mono text-emerald-400">
-                {totalPoints}<span className="text-slate-600">/{maxPoints}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="space-y-1">
-          <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-yellow-500 via-amber-500 to-emerald-500 transition-all duration-500 rounded-full"
-              style={{ width: `${(totalSolved / CTF_CHALLENGES_DATA.length) * 100}%` }}
-            />
-          </div>
-          <div className="text-[10px] text-slate-500 text-right font-mono">
-            {Math.round((totalSolved / CTF_CHALLENGES_DATA.length) * 100)}% completed
-          </div>
-        </div>
-
-        {/* Tier tabs + controls */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            {[
-              { val: 0, label: 'Hammasi',   icon: Shield },
-              { val: 1, label: 'Tier 1 · Manual (30)', icon: BookOpen },
-              { val: 2, label: 'Tier 2 · Script (30)', icon: Terminal },
-            ].map(tab => (
-              <button
-                key={tab.val}
-                onClick={() => setActiveTier(tab.val)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
-                  activeTier === tab.val
-                    ? 'bg-yellow-500 text-slate-950 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                }`}
-              >
-                <tab.icon className="w-3 h-3" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors"
-            >
-              <Filter className="w-3 h-3" />
-              Filtr
-            </button>
-            <button
-              onClick={resetProgress}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-[11px] text-slate-500 hover:text-red-400 transition-colors"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Reset
-            </button>
-          </div>
-        </div>
-
-        {/* Filter row */}
-        {showFilters && (
-          <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800 animate-slide-up">
-            <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
-              <input
-                type="text"
-                placeholder="Qidirish..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 bg-transparent text-xs text-white placeholder-slate-600 focus:outline-none"
-              />
-            </div>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 focus:outline-none focus:border-cyan-500/50"
-            >
-              <option value="">Barcha kategoriyalar</option>
-              {categories.filter(Boolean).map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
+      <div className="relative overflow-hidden p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-950 to-red-950/20 border border-slate-800">
+        <div className="absolute inset-0 cyber-grid opacity-20 pointer-events-none" />
+        <div className="relative flex flex-wrap items-start justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <h2 className="text-2xl font-black text-white flex items-center gap-2">
+              <Trophy className="w-6 h-6 text-amber-400" /> CTF Arena
+            </h2>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              CTF (Capture The Flag) — shifrlangan ma'lumotdan yashirin javobni ("bayroqni") topish musobaqasi. Har bir topshiriq kursdagi
+              bir mavzuga mos: avval darsni o'qing, keyin shu yerda kriptotahlilchi sifatida sinab ko'ring. Javoblar brauzeringizda tekshiriladi,
+              progress shu qurilmada saqlanadi.
+            </p>
+            <div className="flex flex-wrap gap-3 text-[11px] text-slate-500">
+              {Object.values(TOOL).map((t) => (
+                <span key={t.label} className={`flex items-center gap-1 ${t.cls}`}><t.icon className="w-3 h-3" /> {t.label}</span>
               ))}
-            </select>
+            </div>
           </div>
-        )}
-      </div>
-
-      {/* ── Challenge list ──────────────────────────────────────────── */}
-      <div className="space-y-2">
-        {filtered.length === 0 ? (
-          <div className="p-12 text-center text-slate-500 text-sm">
-            <Search className="w-8 h-8 mx-auto mb-3 opacity-40" />
-            Hech qanday topshiriq topilmadi.
+          <div className="rounded-2xl bg-slate-950/70 border border-slate-800 p-4 min-w-[220px] space-y-2">
+            <div className="flex justify-between text-xs text-slate-400">
+              <span>Ball</span>
+              <span className="font-mono font-bold text-amber-300">{score} / {total}</span>
+            </div>
+            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-amber-500 to-red-500 transition-all" style={{ width: `${(score / total) * 100}%` }} />
+            </div>
+            <div className="flex justify-between text-xs text-slate-400">
+              <span>Yechildi: <strong className="text-emerald-400">{solved.size}</strong> / {CTF_CHALLENGES.length}</span>
+              {(solved.size > 0 || revealed.size > 0) && (
+                <button onClick={reset} className="flex items-center gap-1 text-slate-500 hover:text-white"><RotateCcw className="w-3 h-3" /> Tozalash</button>
+              )}
+            </div>
           </div>
-        ) : (
-          filtered.map(ch => (
-            <ChallengeCard
-              key={ch.id}
-              challenge={ch}
-              solved={!!solvedMap[ch.id]}
-              onSubmit={handleSolve}
-            />
-          ))
-        )}
-      </div>
-
-      {/* ── Completion card ─────────────────────────────────────────── */}
-      {totalSolved === CTF_CHALLENGES_DATA.length && (
-        <div className="p-8 rounded-3xl bg-slate-900/80 border border-yellow-500/30 text-center space-y-4 glow-amber">
-          <div className="w-20 h-20 mx-auto rounded-3xl bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center">
-            <Trophy className="w-10 h-10 text-yellow-400" />
-          </div>
-          <h4 className="text-2xl font-extrabold text-white">
-            🎉 Barcha Topshiriqlar Bajarildi!
-          </h4>
-          <p className="text-sm text-slate-400">
-            Siz {CTF_CHALLENGES_DATA.length} ta topshiriqni muvaffaqiyatli yechdingiz va <strong className="text-yellow-400">{maxPoints}</strong> ball to'pladingiz!
-          </p>
         </div>
-      )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Qidirish…" aria-label="Topshiriqlarni qidirish" className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+        <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Mavzu" className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm text-slate-200">
+          <option value="all">Barcha mavzular</option>
+          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <select value={diff} onChange={(e) => setDiff(e.target.value)} aria-label="Qiyinlik" className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-sm text-slate-200">
+          <option value="all">Har qanday qiyinlik</option>
+          {Object.keys(DIFF).map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+        <label className="flex items-center gap-1.5 text-xs text-slate-400 px-2">
+          <input type="checkbox" checked={hideSolved} onChange={(e) => setHideSolved(e.target.checked)} className="accent-cyan-500" /> Yechilganlarni yashirish
+        </label>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+        {list.map((c) => (
+          <ChallengeCard key={c.id} c={c} solved={solved.has(c.id)} revealed={revealed.has(c.id)} onSolve={onSolve} onReveal={onReveal} navigate={navigate} />
+        ))}
+      </div>
+      {list.length === 0 && <div className="text-center text-sm text-slate-500 py-12">Filtrga mos topshiriq yo'q.</div>}
     </div>
   );
 }

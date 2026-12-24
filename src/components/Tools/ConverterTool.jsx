@@ -15,7 +15,7 @@ export default function ConverterTool() {
   const toBase64 = () => {
     try {
       return btoa(unescape(encodeURIComponent(text)));
-    } catch (e) {
+    } catch {
       return '-';
     }
   };

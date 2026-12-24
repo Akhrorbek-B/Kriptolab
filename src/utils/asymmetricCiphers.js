@@ -148,7 +148,7 @@ export function rsaDecryptText(cipherNumbers, d, n) {
       plain += String.fromCharCode(Number(m));
     }
     return { result: plain, error: null };
-  } catch (err) {
+  } catch {
     return { result: '', error: 'Deshifrlashda xatolik yuz berdi' };
   }
 }
@@ -176,4 +176,72 @@ export function simulateDiffieHellman(p, g, a, b) {
     sharedSecret: sharedAlice.toString(),
     isMatching: sharedAlice === sharedBob
   };
+}
+
+// ── Elliptik egri chiziqlar ─────────────────────────────────────────────
+// y² = x³ + a·x + b. "Cheksizlikdagi nuqta" (nol element) — null.
+
+/** Haqiqiy sonlarda P + Q (geometrik tushuntirish uchun). */
+export function ecAddReal(P, Q, a) {
+  if (!P) return Q;
+  if (!Q) return P;
+  let m;
+  if (Math.abs(P.x - Q.x) < 1e-9) {
+    if (Math.abs(P.y + Q.y) < 1e-9) return null; // P + (−P) = ∞
+    m = (3 * P.x * P.x + a) / (2 * P.y); // urinma qiyaligi (P = Q)
+  } else {
+    m = (Q.y - P.y) / (Q.x - P.x); // kesuvchi qiyaligi
+  }
+  const x = m * m - P.x - Q.x;
+  const y = m * (P.x - x) - P.y;
+  return { x, y, slope: m, third: { x, y: -y } };
+}
+
+const modN = (v, p) => ((v % p) + p) % p;
+
+function invMod(v, p) {
+  const r = modInverseBigInt(modN(v, p), p);
+  return r === null ? null : Number(r);
+}
+
+/** Chekli maydonda (mod p) P + Q. */
+export function ecAddMod(P, Q, a, p) {
+  if (!P) return Q;
+  if (!Q) return P;
+  let m;
+  if (P.x === Q.x) {
+    if (modN(P.y + Q.y, p) === 0) return null;
+    const inv = invMod(2 * P.y, p);
+    if (inv === null) return null;
+    m = modN((3 * P.x * P.x + a) * inv, p);
+  } else {
+    const inv = invMod(Q.x - P.x, p);
+    if (inv === null) return null;
+    m = modN((Q.y - P.y) * inv, p);
+  }
+  const x = modN(m * m - P.x - Q.x, p);
+  const y = modN(m * (P.x - x) - P.y, p);
+  return { x, y };
+}
+
+/** k·G ni hisoblash — barcha oraliq karralilar ro'yxati bilan (1·G, 2·G, …). */
+export function ecMultiples(G, a, p, limit = 64) {
+  const list = [];
+  let cur = G;
+  for (let k = 1; k <= limit; k++) {
+    list.push({ k, point: cur });
+    if (!cur) break; // ∞ ga yetdik — G ning tartibi k
+    cur = ecAddMod(cur, G, a, p);
+  }
+  return list;
+}
+
+/** y² ≡ x³ + ax + b (mod p) tenglamani qanoatlantiruvchi barcha nuqtalar. */
+export function ecPointsMod(a, b, p) {
+  const pts = [];
+  for (let x = 0; x < p; x++) {
+    const rhs = modN(x * x * x + a * x + b, p);
+    for (let y = 0; y < p; y++) if (modN(y * y, p) === rhs) pts.push({ x, y });
+  }
+  return pts;
 }

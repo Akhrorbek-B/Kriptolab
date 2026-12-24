@@ -159,10 +159,10 @@ Ixtiyoriy uzunlikdagi kirish ma'lumotini qat'iy fiksirlangan uzunlikdagi bitlar 
 3. **Kolliziyaga chidamlilik (Collision resistance):** H(m_1) = H(m_2) bo'ladigan ixtiyoriy ikkita turli m_1 != m_2 juftlikni topish hisoblash jihatidan imkonsiz bo'lishi kerak.
 
 #### Ko'chki Effekti (Avalanche Effect):
-Kiruvchi matndagi bitta bit (yoki harf) o'zgarganda, natijaviy xesh qiymatining kamida **50% bitlari** tasodifiy tarzda o'zgarishi shart! Bu xususiyat shifrning tahlilga chidamliligini ta'minlaydi.
+Kiruvchi matndagi bitta bit o'zgarganda, xeshning har bir biti **50% ehtimol** bilan o'zgarishi kerak — natijada o'rtacha bitlarning yarmi (SHA-256 da ≈128 bit) o'zgaradi. Shunda xeshga qarab kirishdagi o'zgarish haqida hech narsa bilib bo'lmaydi.
 
 #### Raqamli Imzo (Digital Signature):
-Hujjatning xeshidan muallifning **yopiq kaliti** bilan shifrlangan qiymat hosil qilinadi:
+Muallif hujjat xeshini o'zining **maxfiy (yopiq) kaliti** bilan imzolaydi. (RSA da bu matematik jihatdan h^d mod n ga o'xshaydi, lekin imzoni "maxfiy kalit bilan shifrlash" deb tushunish noto'g'ri: ECDSA va Ed25519 umuman shifrlamaydi.)
 S = Sign(K_priv, H(M))
 Qabul qiluvchi esa muallifning **ochiq kaliti** yordamida imzoni tekshiradi:
 Verify(K_pub, S, H(M)) -> To'g'ri / Soxta

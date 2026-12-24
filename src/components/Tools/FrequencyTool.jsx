@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UZBEK_FREQ, ENGLISH_FREQ } from '../../data/frequencyData';
-import { caesarDecrypt } from '../../utils/classicalCiphers';
+import { caesarCrack, indexOfCoincidence } from '../../utils/classicalCiphers';
 import { BarChart3, Sparkles } from 'lucide-react';
 
 export default function FrequencyTool() {
@@ -27,10 +27,14 @@ export default function FrequencyTool() {
   const sorted = [...frequencies].sort((a, b) => b.count - a.count).filter(x => x.count > 0);
   const mostFrequent = sorted[0]?.char || 'E';
 
-  // Sezarni chastota orqali avtomatik buzish (Eng ko'p harfni 'E' yoki 'A' deb faraz qilamiz)
+  // Sezarni avtomatik buzish: 26 ta siljishning har birida natijaning harflar taqsimoti
+  // tanlangan til taqsimotiga qanchalik yaqinligini χ² (xi-kvadrat) bilan o'lchaymiz.
   const targetChar = language === 'UZ' ? 'A' : 'E';
-  const guessedShift = ((mostFrequent.charCodeAt(0) - targetChar.charCodeAt(0)) + 26) % 26;
-  const autoDecrypted = caesarDecrypt(text, guessedShift);
+  const langFreq = alphabet.map((c) => (language === 'UZ' ? UZBEK_FREQ[c] : ENGLISH_FREQ[c]) || 0.01);
+  const crack = caesarCrack(text, langFreq);
+  const guessedShift = crack.best.shift;
+  const autoDecrypted = crack.best.text;
+  const ic = indexOfCoincidence(text);
 
   return (
     <div className="space-y-6">
@@ -97,7 +101,9 @@ export default function FrequencyTool() {
               <span>Avtomatik Sezar Shifrini Ochish:</span>
             </div>
             <p className="text-[11px] text-slate-400">
-              Matnda eng ko'p uchragan '{mostFrequent}' harfi tildagi eng ko'p harf '{targetChar}' deb taxmin qilindi.
+              Barcha 26 ta siljish sinab ko'rildi va harflar taqsimoti {language === 'UZ' ? "o'zbek" : 'ingliz'} tiliga eng yaqin chiqqani tanlandi
+              (χ² statistikasi). Oddiy usul — eng ko'p uchragan '{mostFrequent}' harfini '{targetChar}' deb faraz qilish — qisqa matnlarda ko'pincha xato qiladi.
+              Moslik indeksi (IC) = <strong className="font-mono">{ic.toFixed(3)}</strong> {ic > 0.055 ? '(tabiiy tilga yaqin — monoalfavit shifr yoki transpozitsiya)' : ic > 0 ? '(tasodifiyga yaqin — polialfavit shifr bo\'lishi mumkin)' : ''}.
               Taxminiy siljish: <strong className="text-cyan-400 font-mono">k = {guessedShift}</strong>
             </p>
             <div className="p-2.5 rounded bg-slate-900 border border-slate-800 text-xs font-mono text-emerald-400 break-words font-semibold">

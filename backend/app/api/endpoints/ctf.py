@@ -2,9 +2,10 @@
 CTF Challenge API Endpoints
 ==============================
 Provides:
-  - GET  /challenges          → list all challenges (flags stripped)
-  - GET  /challenges/tier/{n} → filter by tier
-  - POST /validate            → server-side flag validation
+  - GET  /challenges → barcha topshiriqlar (javoblarsiz)
+  - POST /validate   → javobni serverda tekshirish
+
+Topshiriqlar scripts/build-ctf.mjs orqali generatsiya qilinadi.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from __future__ import annotations
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from app.services.ctf_data import get_all_challenges, get_challenges_by_tier, validate_flag
+from app.services.ctf_data import get_all_challenges, validate_flag
 
 router = APIRouter()
 
@@ -30,16 +31,8 @@ class FlagResponse(BaseModel):
 
 @router.get("/challenges")
 def list_challenges():
-    """Return all 60 CTF challenges (flags are never sent to the client)."""
+    """Barcha CTF topshiriqlari (javoblar mijozga yuborilmaydi)."""
     return get_all_challenges()
-
-
-@router.get("/challenges/tier/{tier}")
-def list_challenges_by_tier(tier: int):
-    """Return challenges filtered by tier (1 or 2)."""
-    if tier not in (1, 2):
-        return {"error": "Tier must be 1 or 2."}
-    return get_challenges_by_tier(tier)
 
 
 @router.post("/validate", response_model=FlagResponse)

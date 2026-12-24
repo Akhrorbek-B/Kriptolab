@@ -116,8 +116,22 @@ export default function DiffieHellman() {
 
         {/* Global Public Parameters */}
         <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs text-slate-300 font-semibold">
-            Barchaga ma'lum umumiy parametrlar:
+          <div className="space-y-1.5">
+            <div className="text-xs text-slate-300 font-semibold">Barchaga ma'lum umumiy parametrlar:</div>
+            <div className="flex flex-wrap gap-1.5">
+              {[[23, 5], [47, 5], [97, 5], [353, 3]].map(([pp, gg]) => (
+                <button
+                  key={pp}
+                  onClick={() => { setP(pp); setG(gg); setA((x) => Math.min(x, pp - 2)); setB((x) => Math.min(x, pp - 2)); }}
+                  className={`px-2 py-0.5 rounded text-[11px] font-mono ${p === pp ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400 hover:text-white'}`}
+                >
+                  p={pp}, g={gg}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-slate-500 max-w-md">
+              g — p bo'yicha "generator" (boshlang'ich ildiz): uning darajalari 1..p−1 dagi barcha sonlarni hosil qiladi. Real tizimlarda p kamida 2048 bit yoki X25519 egri chizig'i ishlatiladi.
+            </p>
           </div>
           <div className="flex items-center gap-6 font-mono text-xs">
             <div className="flex items-center gap-2">
@@ -152,7 +166,7 @@ export default function DiffieHellman() {
               <input
                 type="range"
                 min="2"
-                max="20"
+                max={Math.min(p - 2, 100)}
                 value={a}
                 onChange={(e) => setA(parseInt(e.target.value))}
                 className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
@@ -189,7 +203,7 @@ export default function DiffieHellman() {
               <input
                 type="range"
                 min="2"
-                max="20"
+                max={Math.min(p - 2, 100)}
                 value={b}
                 onChange={(e) => setB(parseInt(e.target.value))}
                 className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-400"

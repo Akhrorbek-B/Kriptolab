@@ -9,25 +9,27 @@ export default function RailFence() {
   const [copied, setCopied] = useState(false);
 
   const cleanText = inputText.toUpperCase().replace(/\s+/g, '');
-  const encResult = railFenceEncrypt(cleanText, rails);
-  const decResult = railFenceDecrypt(cleanText, rails);
-
-  const outputText = mode === 'encrypt' ? encResult.ciphertext : decResult;
+  const outputText = mode === 'encrypt'
+    ? railFenceEncrypt(cleanText, rails).ciphertext
+    : railFenceDecrypt(cleanText, rails);
+  // Panjarada har doim OCHIQ matn zigzag bo'ylab ko'rsatiladi
+  // (deshifrlashda — tiklangan ochiq matn).
+  const gridText = mode === 'encrypt' ? cleanText : outputText;
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(outputText);
+    navigator.clipboard?.writeText(outputText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   // Zigzag panjara matritsasini yaratish
-  const len = cleanText.length;
+  const len = gridText.length;
   const grid = Array.from({ length: rails }, () => Array(len).fill('·'));
   if (len > 0 && rails > 1) {
     let r = 0;
     let dir = 1;
     for (let c = 0; c < len; c++) {
-      grid[r][c] = cleanText[c];
+      grid[r][c] = gridText[c];
       r += dir;
       if (r === rails - 1 || r === 0) dir = -dir;
     }
@@ -65,7 +67,7 @@ export default function RailFence() {
               Relslar (qatlamlar) soni: <span className="text-sky-400 font-mono font-bold">{rails} ta qator</span>
             </label>
             <div className="flex gap-2">
-              {[2, 3, 4, 5].map(n => (
+              {[2, 3, 4, 5, 6].map(n => (
                 <button
                   key={n}
                   onClick={() => setRails(n)}
@@ -178,7 +180,9 @@ export default function RailFence() {
           </div>
 
           <p className="text-[11px] text-slate-400">
-            Harflar zigzag bo'yicha to'ldiriladi, so'ngra 1-rels, 2-rels va 3-rels harflari ketma-ket birlashtirilib shifrmatn hosil qilinadi.
+            Shifrlash: ochiq matn harflari zigzag bo'ylab yoziladi, so'ng 1-rels, 2-rels, … harflari ketma-ket o'qilib shifrmatn hosil bo'ladi.
+            Deshifrlash: avval har bir relsda nechta harf borligi zigzagdan aniqlanadi, shifrmatn shu bo'laklarga bo'linadi va zigzag bo'ylab qayta o'qiladi.
+            Kalit — relslar soni; u kichik bo'lgani uchun barcha variantlarni sinab ko'rib oson buziladi.
           </p>
         </div>
 

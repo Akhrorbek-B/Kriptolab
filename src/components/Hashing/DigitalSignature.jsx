@@ -1,28 +1,22 @@
 import React, { useState } from 'react';
-import { simulateSignature } from '../../utils/hashingUtils';
+import { rsaSign, rsaVerify, sha256Sync, DEMO_RSA } from '../../utils/hashingUtils';
 import { ShieldCheck, ShieldAlert, UserCheck, AlertTriangle } from 'lucide-react';
 
 export default function DigitalSignature() {
-  const [docText, setDocText] = useState("Alisa Bobga 1,000$ o'tkazmoqda");
+  const [docText, setDocText] = useState("Alisa Bobga 1000$ o'tkazmoqda");
   const [isTampered, setIsTampered] = useState(false);
-  const [tamperedText, setTamperedText] = useState("Alisa Bobga 100,000$ o'tkazmoqda");
+  const [tamperedText, setTamperedText] = useState("Alisa Bobga 9000$ o'tkazmoqda");
 
-  // Alisa imzolaydi
-  const aliceSig = simulateSignature(docText);
-
-  // Bob qabul qilib tekshiradi
-  // Agar hujumchi o'zgartirgan bo'lsa, Bob tamperedText ni oladi, lekin imzo Alisaniki qoladi
+  // 1. Alisa imzolaydi: h = SHA-256(hujjat) mod n, s = h^d mod n
+  const aliceSig = rsaSign(docText);
+  // 2. Hujumchi hujjatni o'zgartirishi mumkin, lekin imzo (s) eskisicha qoladi
   const receivedText = isTampered ? tamperedText : docText;
-  
-  // Bob hisoblagan xesh
-  let bobCalculatedHash = 0;
-  for (let i = 0; i < receivedText.length; i++) {
-    bobCalculatedHash = (bobCalculatedHash * 31 + receivedText.charCodeAt(i)) % 1000 + 1;
-  }
-
-  // Bob Alisaning ochiq kaliti bilan ochgan xesh
-  const verifiedHashFromSig = aliceSig.verifiedHash;
-  const isSignatureValid = bobCalculatedHash === verifiedHashFromSig;
+  // 3. Bob tekshiradi: s^e mod n == SHA-256(qabul qilingan) mod n ?
+  const check = rsaVerify(receivedText, aliceSig.signature);
+  const bobCalculatedHash = check.expected;
+  const verifiedHashFromSig = check.recovered;
+  const isSignatureValid = check.isValid;
+  const fullHash = sha256Sync(docText);
 
   return (
     <div className="space-y-6">
@@ -38,12 +32,12 @@ export default function DigitalSignature() {
             </span>
           </div>
           <div className="text-xs text-slate-400 font-mono">
-            S = H(M)^d mod n, &nbsp; H' = S^e mod n
+            s = h^d mod n, &nbsp; tekshiruv: s^e mod n = h ?
           </div>
         </div>
         <p className="text-xs text-slate-300 leading-relaxed">
           Raqamli imzo — hujjatning yaxlitligi (o'zgartirilmaganligi) va uning muallifini qat'iy tasdiqlovchi kriptografik mexanizm.
-          Alisa o'zining <strong>yopiq kaliti</strong> bilan imzo qo'yadi, Bob (va istalgan kishi) esa Alisaning <strong>ochiq kaliti</strong> orqali imzoni tekshiradi.
+          Alisa o'zining <strong>maxfiy kaliti</strong> bilan imzo qo'yadi, Bob (va istalgan kishi) esa Alisaning <strong>ochiq kaliti</strong> orqali imzoni tekshiradi.
         </p>
       </div>
 
@@ -58,7 +52,7 @@ export default function DigitalSignature() {
               1. Alisa (Muallif)
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono">
-              Yopiq Kalit d={aliceSig.privateKey.d}
+              Maxfiy kalit d={DEMO_RSA.d}
             </span>
           </div>
 
@@ -74,17 +68,20 @@ export default function DigitalSignature() {
 
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs font-mono">
             <div className="flex justify-between">
-              <span className="text-slate-500">1. Xesh qiymati H(M):</span>
+              <span className="text-slate-500">1. h = SHA-256(M) mod n:</span>
               <span className="text-cyan-400 font-bold">{aliceSig.hash}</span>
             </div>
+            <div className="text-[10px] text-slate-600 break-all">SHA-256 = {fullHash}</div>
             <div className="flex justify-between border-t border-slate-800/80 pt-2">
               <span className="text-slate-500">2. Raqamli imzo (S):</span>
-              <span className="text-emerald-400 font-bold">S = {aliceSig.signature}</span>
+              <span className="text-emerald-400 font-bold">s = hᵈ mod n = {aliceSig.signature}</span>
             </div>
           </div>
 
           <p className="text-[11px] text-slate-400">
-            Alisa hujjat xeshini o'zining yopiq kalitiga ko'tarib imzo yaratadi va hujjat bilan birga jo'natadi.
+            Alisa hujjat xeshini o'zining maxfiy kaliti d darajasiga ko'tarib imzo yaratadi va hujjat bilan birga jo'natadi.
+            O'quv RSA'da n atigi {DEMO_RSA.n}, shuning uchun 256 bitli xesh n ga bo'lingandagi qoldiq olinadi. Real tizimlarda 2048+ bitli
+            kalit va RSA-PSS to'ldirish ishlatiladi.
           </p>
         </div>
 
@@ -128,7 +125,7 @@ export default function DigitalSignature() {
                 className="w-full p-2 rounded bg-slate-950 border border-red-900 text-red-200 text-xs font-mono font-bold"
               />
               <p className="text-[10px] text-red-400/80">
-                Lekin xaker Alisaning yopiq kalitini bilmagani sababli imzo eskisicha qoladi!
+                Xaker Alisaning maxfiy kalitini bilmaydi, shuning uchun yangi matnga mos imzo yarata olmaydi — imzo eskisicha qoladi.
               </p>
             </div>
           ) : (
@@ -146,7 +143,7 @@ export default function DigitalSignature() {
               3. Bob (Qabul Qiluvchi)
             </span>
             <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800 font-mono">
-              Ochiq Kalit e={aliceSig.publicKey.e}
+              Ochiq kalit (e={DEMO_RSA.e}, n={DEMO_RSA.n})
             </span>
           </div>
 
@@ -161,11 +158,11 @@ export default function DigitalSignature() {
 
           <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs font-mono">
             <div className="flex justify-between">
-              <span className="text-slate-500">1. Bob hisoblagan xesh H(M'):</span>
+              <span className="text-slate-500">1. SHA-256(M') mod n:</span>
               <span className="text-white font-bold">{bobCalculatedHash}</span>
             </div>
             <div className="flex justify-between border-t border-slate-800/80 pt-2">
-              <span className="text-slate-500">2. Imzodan ochilgan xesh Sᵉ mod n:</span>
+              <span className="text-slate-500">2. Imzodan tiklangan sᵉ mod n:</span>
               <span className="text-cyan-400 font-bold">{verifiedHashFromSig}</span>
             </div>
           </div>

@@ -5,7 +5,10 @@ import {
   Cpu, Globe2, Award, BookOpen, Sparkles,
   CheckCircle2, Code2, FlaskConical
 } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../context/languageStore';
+import { ALL_LESSONS } from '../data/courseData';
+import { QUIZ_QUESTIONS } from '../data/quizData';
+import { CTF_COUNT } from '../data/ctfMeta';
 
 // Animated counter hook
 function useCounter(target, duration = 2000, start = false) {
@@ -13,10 +16,7 @@ function useCounter(target, duration = 2000, start = false) {
   useEffect(() => {
     if (!start) return;
     const startTime = Date.now();
-    const isString = typeof target === 'string';
-    const numTarget = isString ? parseInt(target) : target;
-    if (isNaN(numTarget)) { setCount(target); return; }
-    
+    const numTarget = target;
     const timer = setInterval(() => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(elapsed / duration, 1);
@@ -108,9 +108,9 @@ export default function Hero({ setActiveTab, onOpenTheory }) {
     return () => clearTimeout(timer);
   }, []);
 
-  const count12 = useCounter(12, 1800, visible);
-  const count100 = useCounter(100, 2000, visible);
-  const count15 = useCounter(15, 1600, visible);
+  const count12 = useCounter(ALL_LESSONS.length, 1800, visible);
+  const count100 = useCounter(15, 2000, visible);
+  const count15 = useCounter(QUIZ_QUESTIONS.length + CTF_COUNT, 1600, visible);
 
   const cards = [
     {
@@ -206,9 +206,9 @@ export default function Hero({ setActiveTab, onOpenTheory }) {
   ];
 
   const stats = [
-    { value: `${count12}+`, label: t('hero.stat.simulators'), icon: FlaskConical, color: 'text-cyan-400', glow: 'shadow-cyan-500/20' },
-    { value: `${count100}%`, label: t('hero.stat.math'), icon: Code2, color: 'text-indigo-400', glow: 'shadow-indigo-500/20' },
-    { value: `${count15}+`, label: t('hero.stat.tests'), icon: Award, color: 'text-purple-400', glow: 'shadow-purple-500/20' },
+    { value: `${count12}`, label: "Ketma-ket dars", icon: FlaskConical, color: 'text-cyan-400', glow: 'shadow-cyan-500/20' },
+    { value: `${count100}`, label: t('hero.stat.simulators'), icon: Code2, color: 'text-indigo-400', glow: 'shadow-indigo-500/20' },
+    { value: `${count15}`, label: t('hero.stat.tests'), icon: Award, color: 'text-purple-400', glow: 'shadow-purple-500/20' },
     { value: t('hero.stat.offlineVal'), label: t('hero.stat.offline'), icon: Globe2, color: 'text-emerald-400', glow: 'shadow-emerald-500/20' },
   ];
 
@@ -218,7 +218,7 @@ export default function Hero({ setActiveTab, onOpenTheory }) {
     'Matematik modellar',
     'Brute-force hujum demonstratsiyasi',
     'CTF va viktorina mashqlari',
-    "3 tilda interfeys (UZ/EN/RU)",
+    "Atamalar lug'ati",
   ];
 
   return (

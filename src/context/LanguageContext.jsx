@@ -1,28 +1,15 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React from 'react';
 import { translations } from '../utils/translations';
+import { LanguageContext } from './languageStore';
 
-const LanguageContext = createContext();
+/**
+ * Interfeys matnlari. Kurs va laboratoriyalar o'zbek tilida yozilgan, shuning uchun
+ * sayt bitta tilda ishlaydi (yarim tarjima qilingan sahifa o'quvchini chalg'itadi).
+ * Yangi til qo'shish uchun avval kurs matnini (courseData.js) tarjima qilish kerak.
+ */
+const t = (key) => translations.uz[key] ?? key;
+const value = { language: 'uz', t };
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(() => {
-    const savedLanguage = localStorage.getItem('language');
-    // o'zbekcha birinchi o'rinda
-    return savedLanguage || 'uz';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('language', language);
-  }, [language]);
-
-  const t = (key) => {
-    return translations[language]?.[key] || translations['uz'][key] || key;
-  };
-
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
-
-export const useLanguage = () => useContext(LanguageContext);

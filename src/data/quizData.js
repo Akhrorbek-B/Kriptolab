@@ -1,191 +1,245 @@
+/**
+ * Yakuniy viktorina savollari.
+ * Har bir savol kursdagi darsga bog'langan (lesson) — xato javobda talaba
+ * to'g'ridan-to'g'ri o'sha darsga qaytishi mumkin.
+ */
 export const QUIZ_QUESTIONS = [
+  // ── Asoslar ──
   {
-    id: 1,
-    category: "Asosiy tushunchalar",
-    question: "Kerkxoffs (Kerckhoffs) tamoyiliga ko'ra kriptotizimning xavfsizligi nimaga bog'liq bo'lishi kerak?",
-    options: [
-      "Algoritm formulasining qat'iy sir tutilishiga",
-      "Faqat va faqat kalitning maxfiyligiga",
-      "Dasturiy ta'minot yopiq kodli (closed-source) bo'lishiga",
-      "Shifrlanuvchi matnning uzunligiga"
-    ],
+    id: 1, category: 'Asoslar', lesson: 'crypto-model',
+    question: "Kerkxoffs tamoyiliga ko'ra kriptotizim xavfsizligi nimaga bog'liq bo'lishi kerak?",
+    options: ["Algoritmning sir saqlanishiga", 'Faqat kalitning maxfiyligiga', 'Dastur kodining yopiqligiga', 'Shifrmatn uzunligiga'],
     answer: 1,
-    explanation: "Kerkxoffs tamoyili bo'yicha algoritm barchaga ochiq bo'lishi, tizim xavfsizligi esa faqat maxfiy kalitga tayanishi zarur."
+    explanation: "Algoritm hammaga ochiq bo'lishi mumkin va kerak — uni butun dunyo tekshiradi. Xavfsizlik faqat kalitga tayanadi.",
   },
   {
-    id: 2,
-    category: "Klassik shifrlar",
-    question: "Affin shifrida E(x) = (a * x + b) mod 26 formulasi to'g'ri ishlashi va deshifrlanishi uchun 'a' soniga qanday matematik shart qo'yiladi?",
-    options: [
-      "a soni juft bo'lishi shart",
-      "gcd(a, 26) = 1 (a va 26 o'zaro tub bo'lishi kerak)",
-      "a soni 26 dan katta bo'lishi kerak",
-      "a soni faqat 1 yoki 3 bo'lishi mumkin"
-    ],
+    id: 2, category: 'Asoslar', lesson: 'what-is-crypto',
+    question: "Yuklab olingan faylning yo'lda o'zgartirilmaganini tekshirish qaysi maqsadga kiradi?",
+    options: ['Maxfiylik', 'Yaxlitlik', 'Inkor etmaslik', 'Mavjudlik'],
     answer: 1,
-    explanation: "Affin shifrida a ning mod 26 bo'yicha multiplikativ teskarisi mavjud bo'lishi uchun gcd(a, 26) = 1 sharti qanoatlantirilishi shart."
+    explanation: "Yaxlitlik (integrity) — ma'lumot ruxsatsiz o'zgartirilmaganiga ishonch. Buning uchun xesh, MAC yoki imzo ishlatiladi.",
   },
   {
-    id: 3,
-    category: "Klassik shifrlar",
-    question: "Monoalfavit almashtirish shifrlarini (masalan, Sezar) buzishda eng samarali kriptotahlil usuli qaysi?",
-    options: [
-      "Kolliziya hujumi",
-      "Harflar chastotaviy tahlili (Frequency analysis)",
-      "Differensial kriptotahlil",
-      "O'rtadagi odam (MITM) hujumi"
-    ],
-    answer: 1,
-    explanation: "Monoalfavit shifrlarida har bir harf doimiy bitta boshqa harfga almashgani sababli, tabiiy tildagi harflar chastotasi saqlanib qoladi va chastotaviy tahlil bilan oson ochiladi."
+    id: 3, category: 'Asoslar', lesson: 'bits-encoding',
+    question: "\"Parol Base64 bilan himoyalangan\" degan gap haqida qaysi fikr to'g'ri?",
+    options: ['Bu kuchli shifrlash', 'Base64 ni faqat kalit bilan ochish mumkin', "Bu himoya emas: Base64 — kalitsiz kodlash", 'Base64 parolni xeshlaydi'],
+    answer: 2,
+    explanation: "Kodlash (Base64, hex) faqat ko'rinishni o'zgartiradi; istalgan odam uni orqaga qaytaradi.",
   },
+  // ── Matematika ──
   {
-    id: 4,
-    category: "Zamonaviy Simmetrik",
-    question: "AES (Advanced Encryption Standard) blok shifrining blok o'lchami necha bitni tashkil etadi?",
-    options: [
-      "64 bit",
-      "128 bit",
-      "256 bit",
-      "512 bit"
-    ],
-    answer: 1,
-    explanation: "AES algoritmida kalit uzunligi 128, 192 yoki 256 bit bo'lishi mumkin, lekin blok o'lchami har doim qat'iy 128 bit (16 bayt) dir."
-  },
-  {
-    id: 5,
-    category: "Zamonaviy Simmetrik",
-    question: "AES algoritmining har bir standart raundida qaysi 4 ta amal ketma-ket bajariladi?",
-    options: [
-      "SubBytes -> ShiftRows -> MixColumns -> AddRoundKey",
-      "Permutation -> Expansion -> S-Box -> XOR",
-      "ShiftRows -> SubBytes -> Feistel -> Modulo",
-      "AddRoundKey -> MixColumns -> S-Box -> Permutation"
-    ],
+    id: 4, category: 'Matematika', lesson: 'xor',
+    question: '0110 ⊕ 1010 = ?',
+    options: ['1100', '0010', '1110', '0100'],
     answer: 0,
-    explanation: "AES raund strukturasi: SubBytes (S-Box bayt almashtirish), ShiftRows (satrlarni surish), MixColumns (ustunlarni aralashtirish) va AddRoundKey (raund kalitini qo'shish)."
+    explanation: "Bitlar har xil bo'lsa 1: 0⊕1=1, 1⊕0=1, 1⊕1=0, 0⊕0=0 → 1100.",
   },
   {
-    id: 6,
-    category: "Rejimlar",
-    question: "Nega ECB (Electronic Codebook) rejimi zamonaviy tizimlarda tavsiya etilmaydi?",
-    options: [
-      "Hisoblash tezligi juda past bo'lgani uchun",
-      "Bir xil ochiq bloklar bir xil shifrmatn bloklarini beradi, naqshlar fosh bo'ladi",
-      "Faqat 64 bitli kalitlarni qo'llab-quvvatlagani uchun",
-      "IV vektorini talab qilgani uchun"
-    ],
+    id: 5, category: 'Matematika', lesson: 'modular',
+    question: '−5 mod 26 = ?',
+    options: ['5', '−5', '21', '31'],
+    answer: 2,
+    explanation: "Manfiy songa modulni qo'shamiz: −5 + 26 = 21. Natija doim 0..25 oralig'ida bo'ladi.",
+  },
+  {
+    id: 6, category: 'Matematika', lesson: 'gcd-inverse',
+    question: "Qaysi son mod 26 bo'yicha teskari elementga EGA?",
+    options: ['4', '13', '9', '26'],
+    answer: 2,
+    explanation: "Teskari element faqat EKUB(a, 26) = 1 bo'lganda mavjud. EKUB(9, 26) = 1 (9 · 3 = 27 ≡ 1), qolganlari 26 bilan umumiy bo'luvchiga ega.",
+  },
+  {
+    id: 7, category: 'Matematika', lesson: 'primes-power',
+    question: 'p = 7, q = 11 bo\'lsa φ(n) = ?',
+    options: ['77', '60', '18', '70'],
     answer: 1,
-    explanation: "ECB rejimida takrorlanuvchi ma'lumotlar bir xil shifrlanadi va ma'lumotning ichki statistik strukturasi (masalan, tasvirdagi siluet) shifrmatnda ham saqlanib qoladi."
+    explanation: 'φ(n) = (p − 1)(q − 1) = 6 · 10 = 60.',
   },
+  // ── Klassik ──
   {
-    id: 7,
-    category: "Asimmetrik",
-    question: "RSA tizimida p = 7 va q = 11 bo'lsa, Eyler funktsiyasi phi(n) qiymati nechaga teng?",
-    options: [
-      "77",
-      "60",
-      "18",
-      "70"
-    ],
+    id: 8, category: 'Klassik shifrlar', lesson: 'caesar',
+    question: 'Sezar shifrida nechta ma\'noli kalit bor?',
+    options: ['26', '25', '312', '26!'],
     answer: 1,
-    explanation: "phi(n) = (p - 1) * (q - 1) = (7 - 1) * (11 - 1) = 6 * 10 = 60."
+    explanation: "k = 1..25 (k = 0 matnni o'zgartirmaydi). Shuning uchun Sezar bir zumda to'liq qidiruv bilan buziladi.",
   },
   {
-    id: 8,
-    category: "Asimmetrik",
-    question: "Diffie-Hellman protokolining asosiy vazifasi nima?",
-    options: [
-      "Katta hajmdagi fayllarni bevosita shifrlash",
-      "Ochiq kanal orqali umumiy maxfiy kalitni xavfsiz kelishib olish",
-      "Elektron raqamli imzo hosil qilish",
-      "Fayllarning xesh summasini tekshirish"
-    ],
+    id: 9, category: 'Klassik shifrlar', lesson: 'affine-substitution',
+    question: "Affin shifrida E(x) = (a·x + b) mod 26 deshifrlanishi uchun a ga qanday shart qo'yiladi?",
+    options: ["a juft bo'lishi", 'EKUB(a, 26) = 1', 'a > 26', "a tub son bo'lishi"],
     answer: 1,
-    explanation: "Diffie-Hellman algoritmi shifrlash algoritmi emas, balki ikki tomon o'rtasida umumiy simmetrik maxfiy kalit hosil qilish protokoli hisoblanadi."
+    explanation: "Deshifrlashda a⁻¹ kerak, u esa faqat a va 26 o'zaro tub bo'lganda mavjud. Masalan, a = 13 tub, lekin yaroqsiz.",
   },
   {
-    id: 9,
-    category: "Xeshlash",
-    question: "Xesh-funksiyalar uchun 'Ko'chki effekti' (Avalanche effect) nimani anglatadi?",
-    options: [
-      "Matn uzunligi oshganda xesh uzunligi ham ko'payishi",
-      "Kirish matnida 1 ta bit o'zgarganda xesh natijasining taxminan 50% bitlari o'zgarishi",
-      "Xesh funksiya orqali asl matnni oson tiklash mumkinligi",
-      "Kolliziyalar sonining qor ko'chkisi kabi ortib ketishi"
-    ],
+    id: 10, category: 'Klassik shifrlar', lesson: 'frequency',
+    question: 'Monoalfavit almashtirish shifrini (26! kalit) buzishning eng samarali usuli qaysi?',
+    options: ['To\'liq qidiruv', 'Chastotaviy tahlil', 'Differensial kriptotahlil', 'MITM hujumi'],
     answer: 1,
-    explanation: "Kriptografik xesh-funksiyalarda kirishdagi kichik o'zgarish (1 bit) chiqish xeshida tasodifiy kabi ko'ringan katta (taxminan yarmi) o'zgarishga olib kelishi shart."
+    explanation: "Har bir harf doim bitta harfga almashadi, shuning uchun tildagi harflar chastotasi shifrmatnda saqlanib qoladi.",
   },
   {
-    id: 10,
-    category: "Raqamli Imzo",
-    question: "Raqamli imzo yaratishda xesh qiymati qaysi kalit bilan shifrlanadi?",
-    options: [
-      "Jo'natuvchining ochiq kaliti bilan",
-      "Jo'natuvchining yopiq (maxfiy) kaliti bilan",
-      "Qabul qiluvchining ochiq kaliti bilan",
-      "Qabul qiluvchining yopiq kaliti bilan"
-    ],
-    answer: 1,
-    explanation: "Raqamli imzo jo'natuvchining o'z yopiq kaliti bilan qo'yiladi. Qabul qiluvchi esa uni jo'natuvchining ochiq kaliti orqali tekshiradi."
-  },
-  {
-    id: 11,
-    category: "Klassik shifrlar",
-    question: "Vigenère shifrida qaysi usul yordamida kalit uzunligini (periodini) aniqlash mumkin?",
-    options: [
-      "Kasiski testi va Fridman indeksi",
-      "Yevklid algoritmi",
-      "Diffi-Xellman tahlili",
-      "SHA-256 kengaytmasi"
-    ],
+    id: 11, category: 'Klassik shifrlar', lesson: 'vigenere',
+    question: 'Vigenère shifrida kalit uzunligini qaysi usullar bilan topish mumkin?',
+    options: ['Kasiski usuli va moslik indeksi', 'Evklid algoritmi', 'Tug\'ilgan kun paradoksi', 'Diffie-Hellman'],
     answer: 0,
-    explanation: "Charlz Bebbidj va Fridrix Kasiski takrorlanuvchi shifrmatn bloklari orasidagi masofalarning eng katta umumiy bo'luvchisini topish orqali kalit uzunligini aniqlash usulini ishlab chiqqan."
+    explanation: "Takrorlanuvchi bo'laklar orasidagi masofalar (Kasiski) yoki IC ≈ 0.066 bo'ladigan guruhlash kalit uzunligini beradi.",
   },
   {
-    id: 12,
-    category: "Zamonaviy Simmetrik",
-    question: "DES kaliti 64 bit deb belgilangan bo'lsa-da, uning samarali (effective) kalit uzunligi necha bit?",
-    options: [
-      "64 bit",
-      "56 bit",
-      "48 bit",
-      "128 bit"
-    ],
+    id: 12, category: 'Klassik shifrlar', lesson: 'playfair-transposition',
+    question: 'Shifrmatnda harf chastotalari ochiq matnnikiga aynan teng. Bu, ehtimol, qaysi turdagi shifr?',
+    options: ['Vigenère', "O'rin almashtirish (transpozitsiya)", 'Playfair', 'AES'],
     answer: 1,
-    explanation: "DES ning 64 bitli kalitidagi har bir 8-bit paritetni tekshirish uchun xizmat qiladi, shuning uchun haqiqiy maxfiy kalit kuchi 56 bitga teng."
-  }
-];
-
-export const CTF_CHALLENGES = [
-  {
-    id: "ctf-1",
-    title: "Missiya 1: Rimlik sarkardaning xabari",
-    difficulty: "Oson",
-    story: "Razvedka xizmati Sezar shifrida yashirilgan qisqa buyruqni qo'lga kiritdi. Siljish koeffitsientini toping va shifrni buzing!",
-    ciphertext: "KHOOR ZRUOG",
-    hint: "Siljish k=3 deb taxmin qilib ko'ring.",
-    solution: "HELLO WORLD",
-    explanation: "Sezar shifrida k=3 siljish bilan 'HELLO WORLD' -> 'KHOOR ZRUOG' bo'ladi."
+    explanation: 'Transpozitsiya harflarni o\'zgartirmaydi, faqat joyini almashtiradi — chastotalar o\'zgarmaydi.',
   },
   {
-    id: "ctf-2",
-    title: "Missiya 2: Diplomatik sirlar (Vigenere)",
-    difficulty: "O'rta",
-    story: "Diplomatik pochta orqali kelgan ushbu xabar Vigenere shifri bilan yopilgan. Kalit so'z 'KEY'. Xabarni deshifrlang.",
-    ciphertext: "RIJVS UYVJN",
-    hint: "Vigenere dekoderiga kalit sifatida 'KEY' so'zini kiriting.",
-    solution: "HELLO WORLD",
-    explanation: "Plaintext: HELLO WORLD, Key: KEYKEYKEYK -> Ciphertext: RIJVS UYVJN."
+    id: 13, category: 'Klassik shifrlar', lesson: 'enigma',
+    question: 'Enigmaning qaysi xossasi kriptotahlilchilarga katta yordam bergan?',
+    options: ['Rotorlar aylanmasligi', "Hech bir harf o'ziga shifrlanmasligi", 'Faqat 26 ta kalit borligi', 'Raqamlarni shifrlay olmasligi'],
+    answer: 1,
+    explanation: "Reflektor tufayli A hech qachon A ga aylanmaydi. Bu kribning shifrmatndagi mumkin bo'lmagan joylarini darhol chiqarib tashlagan.",
+  },
+  // ── Simmetrik ──
+  {
+    id: 14, category: 'Simmetrik', lesson: 'otp',
+    question: "Bir martalik bloknot (OTP) kaliti ikki marta ishlatilsa nima bo'ladi?",
+    options: ['Hech narsa', 'C1 ⊕ C2 = P1 ⊕ P2 — kalit yo\'qoladi va matnlar tiklanishi mumkin', 'Shifrmatn uzunlashadi', 'Kalit avtomatik almashadi'],
+    answer: 1,
+    explanation: "Kalit o'zi bilan XOR qilinib yo'qoladi; ikki ochiq matnning XOR'idan ko'pincha ikkalasini ham tiklash mumkin (VENONA).",
   },
   {
-    id: "ctf-3",
-    title: "Missiya 3: Zaif RSA kaliti",
-    difficulty: "Qiyin (Akademik)",
-    story: "Tizimda p=5, q=11, e=3 parametrlari ishlatilgan. Shifrmatn c = 9. Ochiq sonli xabar m ni toping!",
-    ciphertext: "c = 9, n = 55, e = 3",
-    hint: "phi(55) = 4 * 10 = 40. d * 3 = 1 mod 40 -> d = 27. m = 9^27 mod 55 ni hisoblang.",
-    solution: "14",
-    explanation: "d = 27. m = 9^27 mod 55 = 14. Demak asl xabar 14 bo'lgan!"
-  }
+    id: 15, category: 'Simmetrik', lesson: 'block-ciphers',
+    question: 'DES kaliti 64 bit deb yozilsa-da, samarali kalit uzunligi qancha?',
+    options: ['64 bit', '56 bit', '48 bit', '128 bit'],
+    answer: 1,
+    explanation: "Har baytning 8-biti juftlik (parity) tekshiruvi uchun, shuning uchun 56 bit. 1998-yilda 56 soatda buzilgan.",
+  },
+  {
+    id: 16, category: 'Simmetrik', lesson: 'aes',
+    question: 'AES ning blok o\'lchami qancha?',
+    options: ['64 bit', '128 bit', 'Kalitga qarab 128/192/256 bit', '512 bit'],
+    answer: 1,
+    explanation: 'Blok har doim 128 bit (16 bayt). Faqat kalit 128, 192 yoki 256 bit bo\'lishi mumkin.',
+  },
+  {
+    id: 17, category: 'Simmetrik', lesson: 'aes',
+    question: "AES ning qaysi qadami yagona nochiziqli qism?",
+    options: ['ShiftRows', 'MixColumns', 'SubBytes', 'AddRoundKey'],
+    answer: 2,
+    explanation: "S-Box chiziqli emas. Usiz AES chiziqli tenglamalar tizimi bilan oson yechilardi.",
+  },
+  {
+    id: 18, category: 'Simmetrik', lesson: 'modes',
+    question: "Nega ECB rejimi ishlatilmasligi kerak?",
+    options: ['Juda sekin', 'Bir xil ochiq bloklar bir xil shifr bloklarini beradi', 'IV talab qiladi', 'Faqat 64 bitli kalit bilan ishlaydi'],
+    answer: 1,
+    explanation: "ECB ochiq matndagi naqshlarni (masalan, rasm konturlarini — \"ECB pingvini\") shifrmatnda saqlab qoladi.",
+  },
+  {
+    id: 19, category: 'Simmetrik', lesson: 'modes',
+    question: "CTR rejimida bir xil kalit bilan nonce takrorlansa nima bo'ladi?",
+    options: ['Hech narsa', 'Bir xil kalit oqimi chiqadi: C1 ⊕ C2 = P1 ⊕ P2', 'Deshifrlash ishlamaydi', 'Kalit uzunligi ikki baravar kamayadi'],
+    answer: 1,
+    explanation: 'CTR — oqim shifri. Nonce takrori = kalit oqimini qayta ishlatish = OTP kalitini qayta ishlatish.',
+  },
+  {
+    id: 20, category: 'Simmetrik', lesson: 'aead',
+    question: 'AES-GCM CBC rejimidan nimasi bilan ustun?',
+    options: ['Kaliti qisqa', "Maxfiylikdan tashqari yaxlitlik va haqiqiylikni ham ta'minlaydi", 'Nonce kerak emas', 'Kvant kompyuterga chidamli'],
+    answer: 1,
+    explanation: "GCM autentifikatsiya tegi hisoblaydi; shifrmatndagi bitta bit o'zgarsa ham deshifrlash rad etiladi.",
+  },
+  // ── Xesh ──
+  {
+    id: 21, category: 'Xesh', lesson: 'hash',
+    question: "Kirishda 1 bit o'zgarganda SHA-256 natijasida taxminan nechta bit o'zgaradi?",
+    options: ['1 bit', '8 bit', "≈128 bit (yarmi)", 'Hammasi — 256 bit'],
+    answer: 2,
+    explanation: "Ko'chki effekti: har bir chiqish biti 50% ehtimol bilan o'zgaradi, o'rtacha 128 bit.",
+  },
+  {
+    id: 22, category: 'Xesh', lesson: 'hash',
+    question: "n bitli xeshda to'qnashuv topish uchun taxminan nechta urinish kerak?",
+    options: ['2^n', '2^(n/2)', 'n²', 'n'],
+    answer: 1,
+    explanation: "Tug'ilgan kun paradoksi: istalgan juftlik qidirilgani uchun ~2^(n/2) yetarli. SHA-256 uchun 2^128.",
+  },
+  {
+    id: 23, category: 'Xesh', lesson: 'mac',
+    question: 'Xabar yoniga oddiy SHA-256 xesh qo\'yish nima uchun faol hujumchidan himoya qilmaydi?',
+    options: ['SHA-256 buzilgan', "Hujumchi o'zgartirilgan xabarning yangi xeshini o'zi hisoblay oladi", 'Xesh juda uzun', 'Xesh ochiq matnni oshkor qiladi'],
+    answer: 1,
+    explanation: "Xesh kalitsiz — uni istalgan odam hisoblaydi. Kalitli MAC (HMAC) yoki raqamli imzo kerak.",
+  },
+  {
+    id: 24, category: 'Xesh', lesson: 'passwords',
+    question: 'Parollarni saqlash uchun qaysi biri to\'g\'ri?',
+    options: ['MD5(parol)', 'SHA-256(parol)', 'AES bilan shifrlash', 'Argon2id (tuz bilan)'],
+    answer: 3,
+    explanation: "Argon2id ataylab sekin va ko'p xotira talab qiladi; tuz bir xil parollarni har xil xeshlarga aylantiradi.",
+  },
+  // ── Asimmetrik ──
+  {
+    id: 25, category: 'Asimmetrik', lesson: 'diffie-hellman',
+    question: 'Diffie-Hellman protokolining vazifasi nima?',
+    options: ['Fayllarni bevosita shifrlash', 'Ochiq kanal orqali umumiy maxfiy kalitni kelishish', 'Raqamli imzo yaratish', 'Xesh hisoblash'],
+    answer: 1,
+    explanation: "DH shifrlamaydi — u ikki tomonga umumiy sir hosil qilish imkonini beradi; keyin bu sirdan AES kaliti olinadi.",
+  },
+  {
+    id: 26, category: 'Asimmetrik', lesson: 'diffie-hellman',
+    question: 'Autentifikatsiyasiz Diffie-Hellman qaysi hujumga zaif?',
+    options: ['Chastotaviy tahlil', "O'rtadagi odam (MITM)", "Tug'ilgan kun hujumi", 'Padding oracle'],
+    answer: 1,
+    explanation: 'DH kim bilan gaplashayotganingizni tekshirmaydi. Yechim — DH qiymatlarini imzolash (TLS sertifikatlari).',
+  },
+  {
+    id: 27, category: 'Asimmetrik', lesson: 'rsa',
+    question: 'RSA da n = 55, e = 3, φ = 40 bo\'lsa d = ?',
+    options: ['13', '27', '7', '37'],
+    answer: 1,
+    explanation: '3 · 27 = 81 = 2·40 + 1 ≡ 1 (mod 40), demak d = 27.',
+  },
+  {
+    id: 28, category: 'Asimmetrik', lesson: 'rsa',
+    question: "\"Darslik RSA\" (to'ldirishsiz) ning asosiy kamchiligi nima?",
+    options: ['Deshifrlash imkonsiz', 'Deterministik: bir xil xabar → bir xil shifrmatn', 'Kalit juda qisqa', 'Faqat sonlarni shifrlaydi'],
+    answer: 1,
+    explanation: "Hujumchi taxminlarni o'zi shifrlab solishtira oladi. Shuning uchun RSA-OAEP ishlatiladi.",
+  },
+  {
+    id: 29, category: 'Asimmetrik', lesson: 'signatures',
+    question: 'Raqamli imzo qaysi kalit bilan yaratiladi?',
+    options: ["Imzolovchining ochiq kaliti", "Imzolovchining maxfiy kaliti", "Qabul qiluvchining ochiq kaliti", 'Umumiy simmetrik kalit'],
+    answer: 1,
+    explanation: "Imzoni faqat maxfiy kalit egasi yarata oladi; tekshirish esa ochiq kalit bilan — istalgan odam tekshira oladi.",
+  },
+  {
+    id: 30, category: 'Asimmetrik', lesson: 'ecc',
+    question: '128 bit xavfsizlik uchun ECC kaliti taxminan qancha?',
+    options: ['128 bit', '256 bit', '3072 bit', '1024 bit'],
+    answer: 1,
+    explanation: '256 bitli ECC ≈ 3072 bitli RSA ≈ 128 bit xavfsizlik.',
+  },
+  // ── Amaliyot ──
+  {
+    id: 31, category: 'Amaliyot', lesson: 'tls',
+    question: 'TLS 1.3 da umumiy seans siri qanday kelishiladi?',
+    options: ['Statik RSA shifrlash', 'Vaqtinchalik (EC)DHE', 'Oldindan berilgan parol', 'SHA-256'],
+    answer: 1,
+    explanation: "TLS 1.3 faqat ephemeral DH ni qoldirgan — bu oldinga maxfiylikni (forward secrecy) kafolatlaydi.",
+  },
+  {
+    id: 32, category: 'Amaliyot', lesson: 'pitfalls',
+    question: "JavaScript'da kriptografik kalit yaratish uchun qaysi biri to'g'ri?",
+    options: ['Math.random()', 'Date.now()', 'crypto.getRandomValues()', 'performance.now()'],
+    answer: 2,
+    explanation: "Math.random() bashorat qilinadi. crypto.getRandomValues() kriptografik xavfsiz generator (CSPRNG).",
+  },
+  {
+    id: 33, category: 'Amaliyot', lesson: 'post-quantum',
+    question: 'Katta kvant kompyuter paydo bo\'lsa, qaysi algoritmlar butunlay buziladi?',
+    options: ['AES-256', 'SHA-256', 'RSA va ECC', 'ChaCha20'],
+    answer: 2,
+    explanation: "Shor algoritmi faktorlash va diskret logarifmni tez yechadi. AES-256 va SHA-256 esa xavfsiz qoladi (Grover faqat kvadratik tezlashtiradi).",
+  },
 ];

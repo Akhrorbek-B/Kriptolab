@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { caesarEncrypt, caesarDecrypt, caesarBruteForce } from '../../utils/classicalCiphers';
 import { Copy, Check, RotateCcw, ShieldAlert } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
+import { useLanguage } from '../../context/languageStore';
 
 export default function CaesarCipher() {
   const { t } = useLanguage();

@@ -27,8 +27,9 @@ export default function AvalancheVisualizer() {
           </div>
         </div>
         <p className="text-xs text-slate-300 leading-relaxed">
-          Kriptografik xesh-funksiyalarning eng muhim xususiyatlaridan biri — kiruvchi matnda atigi 1 ta bit (masalan, bitta harfning katta/kichikligi) 
-          o'zgarsa ham, natijaviy xesh qiymatining kamida 50% bitlari butunlay boshqacha bo'lishi kerak.
+          Kriptografik xesh-funksiyaning muhim xususiyati — kirishda atigi 1 bit o'zgarsa ham (masalan, "U" → "u" — bu aynan 1 bit farq),
+          chiqishdagi har bir bit 50% ehtimol bilan o'zgaradi. Natijada o'rtacha ≈128 bit (yarmi) farq qiladi; aniq son har safar
+          biroz boshqacha (odatda 110–145 oralig'ida). Muhimi — farq tasodifiy ko'rinadi va kirish haqida hech narsa aytmaydi.
         </p>
       </div>
 
@@ -107,12 +108,18 @@ export default function AvalancheVisualizer() {
         </div>
 
         <div className="text-right text-xs space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Kriptografik Mezon Bajarildi (~50%)</span>
-          </div>
+          {analysis.hash1 === analysis.hash2 ? (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold">
+              Matnlar bir xil — xeshlar ham bir xil (xesh deterministik)
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/50 text-emerald-300 font-semibold">
+              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Kirishdagi farq: {analysis.inputBitDiff} bit{analysis.sameLength ? '' : ' (uzunlik ham farq qiladi)'} → xeshda {analysis.flippedCount} bit</span>
+            </div>
+          )}
           <p className="text-[11px] text-slate-500">
-            Hujumchi xeshga qarab asl matndagi farqni bila olmaydi.
+            Ideal xesh uchun kutilgan qiymat: 128 / 256 bit (50%).
           </p>
         </div>
       </div>
@@ -142,7 +149,7 @@ export default function AvalancheVisualizer() {
             {analysis.bitComparison.map((bit) => (
               <div
                 key={bit.index}
-                title={`Bit ${bit.index}: 1-matn='${bit.bit1}', 2-matn='${bit.bit2}' ${bit.flipped ? '(O\'ZGARGON)' : ''}`}
+                title={`Bit ${bit.index}: 1-matn='${bit.bit1}', 2-matn='${bit.bit2}' ${bit.flipped ? '(O\'ZGARGAN)' : ''}`}
                 className={`w-3 h-3 rounded-[2px] transition-all hover:scale-150 ${
                   bit.flipped
                     ? 'bg-red-500/90 shadow-[0_0_6px_rgba(239,68,68,0.8)]'

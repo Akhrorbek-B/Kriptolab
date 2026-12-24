@@ -1,4 +1,8 @@
-// Zamonaviy simmetrik shifrlash (AES va Rejimlar) yordamchi moduli
+// Zamonaviy simmetrik shifrlash: to'liq AES-128 (FIPS-197) o'quv implementatsiyasi.
+//
+// Bu kod har bir oraliq holatni ko'rsatish uchun yozilgan va FIPS-197 rasmiy
+// test vektori bilan tekshirilgan (scripts/verify.mjs). Real loyihada AES ni
+// o'zingiz yozmang — Web Crypto API yoki tekshirilgan kutubxonadan foydalaning.
 
 // Standart AES S-Box jadvali (256 element)
 export const S_BOX = [
@@ -17,75 +21,86 @@ export const S_BOX = [
   0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
   0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
   0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
-  0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16
+  0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16,
 ];
 
-// Matnni 16 baytli (4x4) matritsaga aylantirish (ustun bo'yicha tartib)
-export function textToStateMatrix(text) {
-  const bytes = [];
-  for (let i = 0; i < 16; i++) {
-    bytes.push(i < text.length ? text.charCodeAt(i) : 0x20); // to'ldirish
-  }
-  const state = [
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0]
-  ];
+// Kalit kengaytirishdagi raund konstantalari (Rcon)
+const RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1b, 0x36];
+
+/** Baytni ikki belgili hex ko'rinishga o'tkazish: 10 → "0A". */
+export function toHex(val) {
+  return (val & 0xff).toString(16).padStart(2, '0').toUpperCase();
+}
+
+/** Matnni UTF-8 baytlariga aylantirish. */
+export function utf8Bytes(text) {
+  return Array.from(new TextEncoder().encode(text));
+}
+
+/** "00 11 aa" yoki "0011aa" → [0x00, 0x11, 0xaa]. Xato bo'lsa null. */
+export function parseHex(str) {
+  const clean = str.replace(/\s+/g, '').replace(/^0x/i, '');
+  if (clean.length % 2 !== 0 || /[^0-9a-f]/i.test(clean)) return null;
+  const out = [];
+  for (let i = 0; i < clean.length; i += 2) out.push(parseInt(clean.slice(i, i + 2), 16));
+  return out;
+}
+
+export function bytesToHex(bytes, sep = '') {
+  return bytes.map(toHex).join(sep);
+}
+
+/**
+ * 16 baytni 4×4 holat (state) matritsasiga joylash.
+ * AES baytlarni USTUNLAR bo'yicha joylaydi: state[r][c] = bytes[4c + r].
+ */
+export function bytesToState(bytes) {
+  const state = [[], [], [], []];
   for (let c = 0; c < 4; c++) {
-    for (let r = 0; r < 4; r++) {
-      state[r][c] = bytes[c * 4 + r];
-    }
+    for (let r = 0; r < 4; r++) state[r][c] = bytes[c * 4 + r] ?? 0;
   }
   return state;
 }
 
-// Baytni hex string ko'rinishiga o'tkazish
-export function toHex(val) {
-  return (val & 0xFF).toString(16).padStart(2, '0').toUpperCase();
+export function stateToBytes(state) {
+  const out = [];
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) out.push(state[r][c]);
+  return out;
 }
 
-// 1. SubBytes: Har bir baytni S-Box orqali almashtirish
+// ── To'rt asosiy amal ──────────────────────────────────────────────────
+
+/** SubBytes: har bir bayt S-Box orqali almashtiriladi (yagona nochiziqli qadam). */
 export function applySubBytes(state) {
-  return state.map(row => row.map(byte => S_BOX[byte]));
+  return state.map((row) => row.map((b) => S_BOX[b]));
 }
 
-// 2. ShiftRows: Satrlarni davriy siljitish
+/** ShiftRows: r-qator r pozitsiya chapga davriy suriladi. */
 export function applyShiftRows(state) {
-  return [
-    [state[0][0], state[0][1], state[0][2], state[0][3]],
-    [state[1][1], state[1][2], state[1][3], state[1][0]],
-    [state[2][2], state[2][3], state[2][0], state[2][1]],
-    [state[3][3], state[3][0], state[3][1], state[3][2]]
-  ];
+  return state.map((row, r) => row.map((_, c) => row[(c + r) % 4]));
 }
 
-// Galois Field GF(2^8) da 2 ga ko'paytirish (xtime)
-function xtime(b) {
-  return ((b << 1) ^ (((b >> 7) & 1) * 0x1b)) & 0xFF;
+/** GF(2⁸) da 2 ga ko'paytirish (xtime): chapga surish, toshib ketsa 0x1B bilan XOR. */
+export function xtime(b) {
+  return ((b << 1) ^ (b & 0x80 ? 0x1b : 0)) & 0xff;
 }
 
-// Galois Field da ko'paytirish
-function gfMul(a, b) {
-  if (b === 1) return a;
-  if (b === 2) return xtime(a);
-  if (b === 3) return xtime(a) ^ a;
-  return a;
+/** GF(2⁸) da ixtiyoriy ikki baytni ko'paytirish (rus dehqoni usuli). */
+export function gfMul(a, b) {
+  let res = 0;
+  while (b) {
+    if (b & 1) res ^= a;
+    a = xtime(a);
+    b >>= 1;
+  }
+  return res;
 }
 
-// 3. MixColumns: Ustunlarni fiksirlangan matritsaga ko'paytirish
+/** MixColumns: har bir ustun [2 3 1 1; 1 2 3 1; 1 1 2 3; 3 1 1 2] matritsaga ko'paytiriladi. */
 export function applyMixColumns(state) {
-  const next = [
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0]
-  ];
+  const next = [[], [], [], []];
   for (let c = 0; c < 4; c++) {
-    const s0 = state[0][c];
-    const s1 = state[1][c];
-    const s2 = state[2][c];
-    const s3 = state[3][c];
+    const [s0, s1, s2, s3] = [state[0][c], state[1][c], state[2][c], state[3][c]];
     next[0][c] = gfMul(s0, 2) ^ gfMul(s1, 3) ^ s2 ^ s3;
     next[1][c] = s0 ^ gfMul(s1, 2) ^ gfMul(s2, 3) ^ s3;
     next[2][c] = s0 ^ s1 ^ gfMul(s2, 2) ^ gfMul(s3, 3);
@@ -94,47 +109,88 @@ export function applyMixColumns(state) {
   return next;
 }
 
-// 4. AddRoundKey: Raund kaliti bilan XOR qilish
-export function applyAddRoundKey(state, roundKeyMatrix) {
-  return state.map((row, r) => 
-    row.map((byte, c) => byte ^ roundKeyMatrix[r][c])
-  );
+/** AddRoundKey: holat raund kaliti bilan bayt-baytlab XOR qilinadi. */
+export function applyAddRoundKey(state, roundKeyState) {
+  return state.map((row, r) => row.map((b, c) => b ^ roundKeyState[r][c]));
 }
 
-// Bitta to'liq AES raundining bosqichlarini qaytarish
-export function simulateAesRound(initialText, keyText = "CRYPTOGRAPHY1234") {
-  const initial = textToStateMatrix(initialText);
-  const roundKey = textToStateMatrix(keyText);
+// ── Kalit kengaytirish (Key Expansion) ─────────────────────────────────
 
-  const afterSubBytes = applySubBytes(initial);
-  const afterShiftRows = applyShiftRows(afterSubBytes);
-  const afterMixColumns = applyMixColumns(afterShiftRows);
-  const afterAddRoundKey = applyAddRoundKey(afterMixColumns, roundKey);
-
-  return {
-    initial,
-    afterSubBytes,
-    afterShiftRows,
-    afterMixColumns,
-    afterAddRoundKey,
-    roundKey
-  };
+/**
+ * AES-128: 16 baytli kalitdan 11 ta raund kaliti (har biri 16 bayt) hosil qilinadi.
+ * w[i] — 4 baytli so'z. w[0..3] = kalitning o'zi, keyingilari:
+ *   i % 4 == 0:  w[i] = w[i-4] ⊕ SubWord(RotWord(w[i-1])) ⊕ Rcon
+ *   aks holda:   w[i] = w[i-4] ⊕ w[i-1]
+ */
+export function expandKey128(keyBytes) {
+  const w = [];
+  for (let i = 0; i < 4; i++) w.push(keyBytes.slice(4 * i, 4 * i + 4));
+  for (let i = 4; i < 44; i++) {
+    let temp = [...w[i - 1]];
+    if (i % 4 === 0) {
+      temp = [temp[1], temp[2], temp[3], temp[0]]; // RotWord
+      temp = temp.map((b) => S_BOX[b]); // SubWord
+      temp[0] ^= RCON[i / 4 - 1];
+    }
+    w.push(w[i - 4].map((b, j) => b ^ temp[j]));
+  }
+  const roundKeys = [];
+  for (let r = 0; r <= 10; r++) roundKeys.push(w.slice(4 * r, 4 * r + 4).flat());
+  return roundKeys;
 }
 
-// Rejimlar (ECB vs CBC) blokli tahlili
-export function simulateModes(patternBlocks, keyVal = 0xAA, ivVal = 0x55) {
-  // Har bir blok oddiy 8-bitli son yoki belgi bo'lsin
-  // ECB: C_i = P_i XOR Key
-  const ecb = patternBlocks.map(p => (p ^ keyVal) & 0xFF);
+// ── To'liq shifrlash (barcha oraliq holatlar bilan) ────────────────────
 
-  // CBC: C_i = (P_i XOR C_{i-1}) XOR Key
-  const cbc = [];
-  let prev = ivVal;
-  for (const p of patternBlocks) {
-    const c = ((p ^ prev) ^ keyVal) & 0xFF;
-    cbc.push(c);
-    prev = c;
+/**
+ * AES-128 bilan bitta 16 baytli blokni shifrlaydi va har bir qadamni qaytaradi.
+ * @returns {{ rounds: Array, roundKeys: number[][], ciphertext: number[] }}
+ *   rounds[0] — boshlang'ich AddRoundKey; rounds[1..10] — raundlar.
+ *   10-raundda MixColumns yo'q.
+ */
+export function aesEncryptTrace(plainBytes, keyBytes) {
+  const roundKeys = expandKey128(keyBytes);
+  const rk = roundKeys.map(bytesToState);
+  const rounds = [];
+
+  let state = bytesToState(plainBytes);
+  const input = state;
+  state = applyAddRoundKey(state, rk[0]);
+  rounds.push({ round: 0, input, afterAddRoundKey: state, roundKey: rk[0] });
+
+  for (let r = 1; r <= 10; r++) {
+    const start = state;
+    const sb = applySubBytes(start);
+    const sr = applyShiftRows(sb);
+    const mc = r < 10 ? applyMixColumns(sr) : null;
+    const ark = applyAddRoundKey(mc || sr, rk[r]);
+    rounds.push({
+      round: r,
+      input: start,
+      afterSubBytes: sb,
+      afterShiftRows: sr,
+      afterMixColumns: mc,
+      afterAddRoundKey: ark,
+      roundKey: rk[r],
+    });
+    state = ark;
   }
 
-  return { ecb, cbc };
+  return { rounds, roundKeys, ciphertext: stateToBytes(state) };
+}
+
+export function aesEncryptBlock(plainBytes, keyBytes) {
+  return aesEncryptTrace(plainBytes, keyBytes).ciphertext;
+}
+
+/** Ikki holat orasida nechta bit farq qilishini sanash (ko'chki effektini ko'rsatish uchun). */
+export function bitDiff(a, b) {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) {
+    let x = a[i] ^ b[i];
+    while (x) {
+      n += x & 1;
+      x >>= 1;
+    }
+  }
+  return n;
 }

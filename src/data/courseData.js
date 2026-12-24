@@ -40,7 +40,7 @@ export const COURSE_MODULES = [
 Siz har kuni kriptografiyadan foydalanasiz, garchi buni sezmasangiz ham:
 
 - Brauzerdagi qulf belgisi (**HTTPS**) — saytga yuborgan parolingiz yo'lda o'qilmaydi.
-- Telegram yoki WhatsApp xabarlari — **end-to-end shifrlash**.
+- WhatsApp va Signal xabarlari — **end-to-end shifrlash** (Telegram'da esa faqat "maxfiy chat"lar end-to-end shifrlanadi).
 - Bank kartasi chipi va onlayn to'lovlar.
 - Telefonni barmoq izi bilan ochish va disk shifrlash.
 - Dastur yangilanishlari — ular **raqamli imzo** bilan tekshiriladi.
